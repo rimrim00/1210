@@ -6,8 +6,220 @@
   <meta name="theme-color" content="#f6f8fc">
   <meta name="description" content="손·손목·얼굴을 카메라에 비춰 지압점의 참고 위치를 빨간 점으로 확인하고, 증상에 맞는 생활 팁을 살펴보세요.">
   <title>한눈에 찾는 지압점</title>
-  <link rel="stylesheet" href="handpoint.css">
-  <script src="handpoint.js" defer></script>
+  <style>
+:root {
+  color-scheme: light;
+  background: #f6f8fc;
+  color: #19243a;
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  line-height: 1.6;
+  --paper: #fff;
+  --ink: #19243a;
+  --muted: #526176;
+  --action: #365bd2;
+  --deep: #2847a7;
+  --soft: #edf2ff;
+  --line: #dce4f0;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, figure { margin: 0; }
+[hidden] { display: none !important; }
+a { color: var(--deep); text-underline-offset: .2em; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .53; }
+:focus-visible { outline: 3px solid #6c89ef; outline-offset: 4px; }
+[id] { scroll-margin-top: 1rem; }
+.skip { position: fixed; left: .5rem; top: .5rem; background: white; padding: .55rem; transform: translateY(-150%); z-index: 10; }
+.skip:focus { transform: none; }
+.shell { width: min(1110px, calc(100% - 50px)); margin-inline: auto; }
+.mast { background: #fff; border-bottom: 1px solid var(--line); }
+.mast-wrap { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .56rem; font-weight: 850; color: var(--ink); font-size: 1.13rem; text-decoration: none; white-space: nowrap; }
+.mark { width: 1.75rem; height: 1.75rem; background: var(--action); border: 6px solid var(--action); border-radius: .53rem; box-shadow: inset 0 0 0 2px #dfe9ff; }
+.mast nav { display: flex; gap: .5rem 1.3rem; flex-wrap: wrap; }
+.mast nav a { text-decoration: none; font-size: .875rem; font-weight: 750; }
+.mast nav a:hover { text-decoration: underline; }
+.intro { padding: 2.2rem 0 1.3rem; }
+.eyebrow { color: var(--deep); font-size: .87rem; font-weight: 800; letter-spacing: .02em; }
+.intro h1 { font-size: clamp(2.05rem, 5vw, 4rem); line-height: 1.17; letter-spacing: -.073em; text-wrap: balance; margin-top: .2rem; }
+.intro p:last-child { margin-top: .52rem; color: var(--muted); }
+.studio { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(245px, 1fr); gap: 1rem; align-items: start; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
+.finder { margin-bottom: 1rem; padding: .9rem 1.1rem 1rem; }
+.finder h2 { font-size: 1.22rem; }
+.section-caption { margin-top: .2rem; color: var(--muted); font-size: .92rem; }
+.finder-form { display: flex; gap: .52rem; margin-top: .45rem; }
+.finder-form input { flex: 1; min-width: 0; min-height: 44px; padding: .48rem .71rem; border: 1px solid #bdccea; border-radius: 8px; color: var(--ink); background: #fcfdff; }
+.finder-form button { white-space: nowrap; }
+.suggestions { display: flex; flex-wrap: wrap; gap: .37rem; margin-top: .55rem; }
+.suggestions button { background: #f5f7fc; border: 1px solid var(--line); border-radius: 99px; color: var(--ink); min-height: 34px; padding: .22rem .66rem; font-size: .84rem; font-weight: 750; }
+.suggestions button:hover, .suggestions button[aria-pressed="true"] { background: var(--soft); border-color: #9ab0f4; color: var(--deep); }
+.suggestions button.suggested { background: var(--soft); border-color: #9ab0f4; color: var(--deep); }
+.urgent-note { margin-top: .72rem; border: 1px solid #f3bebe; border-radius: 10px; padding: .68rem .77rem; color: #822932; background: #fff3f3; font-size: .92rem; }
+.urgent-note p + p { margin-top: .3rem; }
+.urgent-links { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+.urgent-note a { display: inline-block; margin-top: .33rem; color: #822932; font-weight: 850; }
+.scene { overflow: hidden; }
+.scene-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .66rem .82rem; }
+.segments { display: flex; flex-wrap: wrap; max-width: 100%; gap: .22rem; border-radius: 9px; padding: .19rem; background: #edf1f8; }
+.segments button { border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 800; padding: .33rem .65rem; border-radius: 7px; font-size: .88rem; white-space: nowrap; }
+.segments button[aria-pressed="true"] { color: var(--deep); border-color: var(--line); background: white; }
+.mode-status { padding: .24rem .56rem; display: inline-flex; gap: .35rem; align-items: center; background: var(--soft); color: var(--deep); border-radius: 99px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.mode-status span:first-child, .point-mini { width: .46rem; height: .46rem; border-radius: 100%; background: #5779e4; }
+.viewport { position: relative; background: #163c37; aspect-ratio: 680 / 460; }
+.viewport canvas { width: 100%; height: 100%; display: block; position: relative; }
+.viewport canvas.has-points { cursor: pointer; }
+.viewport video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; object-fit: contain; pointer-events: none; }
+.scene-caption { position: absolute; left: .75rem; bottom: .68rem; display: inline-flex; gap: .43rem; align-items: center; border-radius: 7px; padding: .25rem .58rem; background: #222b41; color: #fff; font-size: .82rem; font-weight: 750; pointer-events: none; }
+.scene-caption .point-mini { background: #ff6770; box-shadow: 0 0 0 3px #ff677045; }
+.scene-foot { padding: .67rem .88rem; min-height: 78px; }
+.point-detail { margin-top: .65rem; padding: .78rem .9rem; border: 1px solid #f1d9dc; border-radius: 10px; color: #62343b; background: #fff6f5; font-size: .9rem; }
+.point-detail h3 { font-size: 1.02rem; }
+.point-detail dl, .research-card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .32rem .65rem; margin: .45rem 0; }
+.point-detail dt, .research-card dt { font-weight: 750; }
+.point-detail dd, .research-card dd { margin: 0; }
+.point-detail a { display: inline-block; font-weight: 750; font-size: .87rem; }
+.photo-picker { display: inline-flex; align-items: center; position: relative; min-height: 42px; border-radius: 8px; padding: .42rem .76rem; color: white; background: var(--action); font-weight: 800; }
+.photo-picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.photo-picker:focus-within { outline: 3px solid #6c89ef; outline-offset: 4px; }
+.photo-picker:hover { background: var(--deep); }
+.photo-picker:has(input:disabled) { opacity: .53; }
+.photo-picker input:disabled { cursor: default; }
+.quick-guide { background: #f6f8ff; border-top: 1px solid var(--line); padding: .72rem .88rem .8rem; }
+.quick-guide h2 { font-size: 1.02rem; }
+.quick-guide dl { margin: .4rem 0; display: grid; gap: .25rem; }
+.quick-guide dl div { display: grid; grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr); gap: .48rem; }
+.quick-guide dt { font-weight: 750; color: var(--deep); font-size: .88rem; }
+.quick-guide dd { color: var(--muted); margin: 0; font-size: .88rem; }
+.quick-guide a { font-weight: 750; font-size: .87rem; }
+#demo-controls { display: flex; align-items: center; gap: .85rem; }
+#demo-controls label { display: flex; align-items: baseline; gap: .35rem; min-width: 6.25rem; color: var(--ink); font-weight: 750; font-size: .88rem; }
+#demo-controls output { color: var(--muted); font-variant-numeric: tabular-nums; }
+input[type="range"] { flex: 1; min-width: 0; height: 1.55rem; accent-color: var(--action); }
+.buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+.button { min-height: 42px; border: 1px solid transparent; border-radius: 8px; padding: .42rem .75rem; font-weight: 800; }
+.primary { background: var(--action); color: white; }
+.primary:hover:not(:disabled) { background: var(--deep); }
+.secondary { border-color: #bdccea; background: white; color: var(--deep); }
+.secondary:hover:not(:disabled) { background: var(--soft); }
+.hint { margin-top: .4rem; min-height: 1.3em; color: var(--muted); font-size: .88rem; }
+.controls { padding: 1.03rem; display: flex; flex-direction: column; }
+h2 { font-size: clamp(1.22rem, 2.9vw, 1.55rem); line-height: 1.37; letter-spacing: -.043em; }
+.muted, .section-head p:last-child { color: var(--muted); }
+.controls .muted { margin-top: .25rem; font-size: .89rem; }
+.chart-filter { display: grid; gap: .28rem; margin-top: 1rem; color: var(--ink); font-weight: 750; }
+.chart-filter select { width: 100%; min-height: 44px; padding: .38rem .52rem; border: 1px solid #bdccea; border-radius: 8px; color: var(--ink); background: #fff; }
+.chart-summary { margin-top: .72rem; padding: .62rem .68rem; border-radius: 8px; background: var(--soft); color: #344773; font-size: .89rem; }
+.chart-link { align-self: flex-start; margin-top: .42rem; font-size: .89rem; font-weight: 750; }
+.toggle { display: flex; align-items: center; gap: .44rem; margin-top: .76rem; font-size: .89rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.toggle input { accent-color: var(--action); width: 1rem; height: 1rem; }
+.notice { margin-top: auto; padding-top: .75rem; color: var(--muted); font-size: .86rem; }
+
+.viewer, .compare, .guidance, .research, .headache-points { margin-top: 1.75rem; }
+.section-head { margin-bottom: .65rem; }
+.section-head p:last-child { margin-top: .28rem; }
+.studio.overview-active { grid-template-columns: minmax(0, 1fr); }
+.segments button[data-view="overview"][aria-pressed="false"] { color: var(--deep); background: #e5edff; }
+.overview { padding: .8rem .9rem .9rem; border-top: 1px solid var(--line); }
+.overview-head, .combined-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .9rem; }
+.combined-controls { padding: .48rem .82rem; border-top: 1px solid var(--line); font-size: .88rem; }
+.overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.overview-card { display: flex; flex-direction: column; align-items: flex-start; padding: .82rem; }
+.overview-card h3 { margin-bottom: .47rem; font-size: 1.06rem; }
+.overview-card canvas { display: block; width: 100%; height: auto; border: 1px solid #f0e2d8; border-radius: 9px; background: #fdf8f3; }
+.overview-card p { margin: .47rem 0 .28rem; color: var(--muted); font-size: .88rem; }
+.overview-card .text-button, .overview-links { margin-top: auto; font-size: .86rem; }
+.overview-links { display: flex; flex-wrap: wrap; gap: .16rem .6rem; padding-block: .2rem; font-weight: 750; }
+.guidance-empty { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem .75rem; padding: .8rem .93rem; color: var(--muted); font-size: .92rem; }
+.guidance-empty a, .research-card a { font-weight: 750; }
+.guidance-symptom { margin-top: .8rem; font-size: 1rem; color: var(--deep); }
+.guidance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: .65rem; margin-top: .62rem; }
+.guide-card, .guidance-foot { padding: .83rem .93rem; }
+.guide-card h3 { color: var(--deep); font-size: 1.02rem; }
+.guide-card p { margin-top: .31rem; color: var(--muted); font-size: .92rem; }
+.guidance-foot { margin-top: .65rem; color: var(--muted); font-size: .88rem; }
+.guidance-sources { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin-top: .44rem; }
+.point-list-panel, .tips-panel { padding: .9rem 1rem; font-size: .92rem; }
+.headache-maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.headache-map { overflow: hidden; border: 1px solid #e8dcd4; border-radius: 12px; background: #fdf8f3; text-align: center; }
+.headache-map figcaption { padding: .46rem .25rem; border-top: 1px solid #f0dfd2; color: #614337; font-weight: 750; font-size: .86rem; }
+.headache-diagram { position: relative; }
+.headache-diagram canvas { display: block; width: 100%; height: auto; }
+.headache-pin { position: absolute; left: var(--x); top: var(--y); padding: 0; width: 2rem; height: 2rem; transform: translate(-50%, -50%); border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; }
+.headache-pin::after { content: ""; width: 12px; height: 12px; border: 2px solid #fffcf7; border-radius: 50%; background: #ce2738; box-shadow: 0 0 0 1.5px #a02536; }
+.headache-pin:hover::after, .headache-pin[aria-pressed="true"]::after { box-shadow: 0 0 0 2px #9e243b, 0 0 0 5px #b2263d35; }
+.headache-pin:focus-visible { outline-offset: 0; }
+.headache-map-detail { margin: .65rem 0; padding: .55rem .72rem; border-radius: 8px; background: #fff2ef; color: #63343d; }
+.point-list { margin: 0 0 .65rem; }
+.point-list div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .55rem; padding: .52rem 0; border-bottom: 1px solid var(--line); }
+.point-list div:first-child { padding-top: .08rem; }
+.point-list dt { color: var(--deep); font-weight: 800; }
+.point-list dd { margin: 0; }
+.guide-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-top: .63rem; font-weight: 750; }
+.tips-panel { margin-bottom: .75rem; }
+.tips-panel h3 { font-size: 1.04rem; }
+.tips-panel ul { margin: .36rem 0 .52rem; padding-left: 1.2rem; }
+.tips-panel li + li { margin-top: .24rem; }
+.tips-panel a { font-weight: 750; }
+#nausea-research { display: inline-block; margin-top: .38rem; }
+.research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.research-card { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: 1rem; font-size: .92rem; color: var(--muted); }
+.research-card h3, .research-card dt { color: var(--ink); }
+.research-card h3 { font-size: 1.06rem; }
+.research-card dl { margin: 0; }
+.research-card a { margin-top: auto; }
+.research-card:target { border-color: #8ba1e5; box-shadow: 0 0 0 3px var(--soft); }
+.experiment { margin-top: .65rem; padding: 1rem; }
+#experiment-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+.experiment-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.experiment h3 { font-size: 1.23rem; letter-spacing: -.033em; }
+.text-button { border: 0; padding: .2rem 0; background: transparent; color: var(--deep); font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+.trial-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 430px)); gap: .62rem; margin: .66rem 0 .35rem; }
+.trial-grid figure { min-width: 0; }
+.trial-grid figcaption { font-size: .88rem; color: var(--muted); margin-bottom: .2rem; }
+.trial-grid canvas { width: 100%; display: block; border-radius: 9px; background: #163c37; }
+.trial-grid.single { grid-template-columns: minmax(0, 430px); }
+#trial-stage.active { cursor: crosshair; }
+.table-wrap { overflow-x: auto; margin-top: .35rem; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: .42rem .62rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-size: .9rem; }
+td { font-variant-numeric: tabular-nums; }
+.experiment .buttons { margin-top: .7rem; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .9rem; padding-block: 1.3rem; color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 890px) {
+  .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 675px) {
+  .shell { width: calc(100% - 30px); }
+  .mast-wrap { flex-direction: column; align-items: flex-start; gap: .25rem; padding-block: .62rem .46rem; }
+  .mast nav { gap: .1rem 1rem; }
+  .mast nav a { padding-block: .25rem; }
+  .studio, .research-grid { grid-template-columns: minmax(0, 1fr); gap: .62rem; }
+  .overview-grid { gap: .55rem; }
+  .overview-card { padding: .6rem; }
+  .overview { padding: .65rem; }
+  .scene-head { padding-inline: .55rem; }
+  .segments button { padding-inline: .49rem; }
+  .intro { padding: 1.2rem 0 1rem; }
+  .controls { padding: .8rem; }
+}
+@media (max-width: 530px) {
+  .trial-grid { grid-template-columns: minmax(0, 430px); }
+  .headache-maps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .headache-map:last-child { grid-column: 1 / -1; width: calc(50% - .25rem); justify-self: center; }
+  .headache-pin { top: max(var(--y), .75rem); width: 1.5rem; height: 1.5rem; }
+}
+@media (max-width: 360px) {
+  .shell { width: calc(100% - 22px); }
+  .mast nav { gap: .3rem .56rem; }
+  .scene-head { padding-inline: .46rem; }
+  .segments button { padding-inline: .47rem; }
+}
+  </style>
 </head>
 <body>
   <a class="skip" href="#main">본문 바로가기</a>
@@ -338,5 +550,1566 @@
     <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker?tab=Web" target="_blank" rel="noopener noreferrer">얼굴 추적 기술 출처</a>
     <a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web" target="_blank" rel="noopener noreferrer">팔 기준점 기술 출처</a>
   </footer>
+<script>
+"use strict";
+
+const points = {
+  wrist: { index: 0, name: "손목 가운데" },
+  index: { index: 5, name: "검지 밑 관절" },
+  little: { index: 17, name: "새끼손가락 밑 관절" },
+};
+const chartPoints = [
+  { id: "spleen-stomach", label: "비장·위", area: "새끼손가락 끝", side: "left", bind: [[20, .80], [19, .20]] },
+  { id: "lung-colon", label: "폐·대장", area: "약지 끝", side: "left", bind: [[16, .81], [15, .19]] },
+  { id: "stomach-tip", label: "위", area: "가운데손가락 끝", side: "left", bind: [[12, .69], [11, .31]] },
+  { id: "eyes", label: "눈", area: "가운데손가락 끝 양쪽", side: "right", bind: [[12, .84], [11, .16]], paired: true },
+  { id: "bronchus", label: "기관지", area: "가운데손가락 가운데 윗부분", side: "left", bind: [[11, .55], [10, .45]] },
+  { id: "lung", label: "폐", area: "가운데손가락 아랫부분", side: "left", bind: [[10, .29], [9, .71]] },
+  { id: "heart-small", label: "심장·소장", area: "검지 끝", side: "right", bind: [[8, .80], [7, .20]] },
+  { id: "liver", label: "간", area: "엄지 끝", side: "right", bind: [[4, .76], [3, .24]] },
+  { id: "heart", label: "심장", area: "손바닥 위쪽", side: "right", bind: [[0, .22], [9, .65], [5, .13]] },
+  { id: "stomach-palm", label: "위", area: "손바닥 가운데", side: "left", bind: [[0, .47], [13, .42], [17, .11]] },
+  { id: "colon", label: "대장", area: "엄지 쪽 손바닥", side: "right", bind: [[0, .55], [5, .30], [2, .15]] },
+  { id: "kidney", label: "신장", area: "새끼손가락 쪽 손바닥", side: "left", bind: [[0, .67], [17, .33]] },
+  { id: "ovary-uterus", label: "난소·자궁", area: "손바닥 아래쪽", side: "right", bind: [[0, .79], [9, .21]] },
+  { id: "urinary", label: "요도·방광·전립선", area: "손목의 손바닥 쪽", side: "right", bind: [[0, 1]] },
+];
+const headLocationSource = ["머리·얼굴 혈자리 위치 자료", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10335768/#T3"];
+const pointsByZone = {
+  palm: chartPoints,
+  back: [
+    { id: "hegu", label: "합곡", area: "손등에서 엄지와 검지 뿌리 사이", side: "right", bind: [[5, .52], [1, .28], [0, .2]],
+      source: ["메모리얼 슬론 케터링 합곡 위치 그림", "https://www.mskcc.org/cancer-care/patient-education/acupressure-pain-and-headaches"] },
+    { id: "zhongzhu", label: "중저", area: "손등에서 약지와 새끼손가락 뼈 사이, 손가락 관절보다 손목 쪽", side: "left", bind: [[13, .48], [17, .36], [0, .16]],
+      source: ["WHO 중저(TE3) 위치", "https://iris.who.int/bitstream/handle/10665/353407/9789290613831-eng.pdf#page=168"] },
+  ],
+  face: [
+    { id: "yintang", label: "인당", area: "양쪽 눈썹 안쪽 끝 사이", side: "left", bind: [[107, .5], [336, .5]], source: headLocationSource },
+    { id: "taiyang", label: "태양", area: "눈썹 끝과 바깥 눈꼬리에서 귀 쪽으로 이어지는 양쪽 관자놀이", side: "right",
+      bind: [[127, .7], [70, .15], [33, .15]], opposite: [[356, .7], [300, .15], [263, .15]], source: headLocationSource },
+    { id: "jiache", label: "협거", area: "양쪽 턱뼈 모서리의 앞·위쪽 볼 부근", side: "right",
+      bind: [[172, .65], [205, .35]], opposite: [[397, .65], [425, .35]],
+      source: ["WHO 협거(ST6) 위치", "https://iris.who.int/bitstream/handle/10665/353407/9789290613831-eng.pdf?sequence=1#page=57"] },
+  ],
+};
+const innerWristPoint = {
+  id: "neiguan", label: "내관(PC6)", area: "손목 주름에서 팔꿈치 방향, 두 힘줄 사이",
+  source: ["메모리얼 슬론 케터링 내관 위치 그림", "https://www.mskcc.org/cancer-care/patient-education/acupressure-nausea-and-vomiting"],
+};
+const digestivePoints = ["stomach-tip", "stomach-palm"];
+const symptoms = {
+  indigestion: {
+    name: "소화 불편", pattern: /소화|더부룩|체했|체한|조기포만|배가빵빵|식후포만/, targets: digestivePoints,
+    cards: [
+      ["자세", "식사할 때 상체를 세우고 앉아 천천히 씹어 보세요. 식후에는 바로 눕거나 허리를 깊이 숙이는 자세를 피하세요."],
+      ["먹기 편한 음식", "한 번에 먹는 양을 줄여 보세요. 부드러운 음식이 편하다면 기름기가 적은 수프나 익혀 으깬 채소를 소량부터 먹어 볼 수 있어요. 탄산, 카페인, 기름진 음식 중 불편을 유발하는 것이 있으면 줄여 보세요."],
+      ["기대할 수 있는 도움", "식사량을 나누고 본인에게 불편을 유발하는 음식을 줄이면, 식후 더부룩함을 덜 느끼는 데 도움이 될 수 있어요."],
+    ],
+    when: "더부룩함이 계속되거나 반복되는 경우, 삼키기 어렵거나 이유 없이 체중이 줄면 진료를 받으세요.",
+    sources: [
+      ["미국 국립당뇨·소화·신장질환연구소 식사 안내", "https://www.niddk.nih.gov/health-information/digestive-diseases/indigestion-dyspepsia/eating-diet-nutrition"],
+      ["UCLH 소화 불편 식사 안내", "https://www.uclh.nhs.uk/patients-and-visitors/patient-information-pages/dietary-management-functional-dyspepsia-and-gastroparesis"],
+      ["NHS 진료가 필요한 증상", "https://www.nhs.uk/conditions/indigestion/"],
+    ],
+  },
+  reflux: {
+    name: "속쓰림·신물", pattern: /속쓰|속이쓰|신물|역류|가슴이타|속이화끈/, targets: digestivePoints,
+    cards: [
+      ["자세", "식사할 때 상체를 세우고 식사 직후에는 눕거나 몸을 숙이지 마세요. 밤에 불편하다면 잠들기 최소 3시간 전에 식사를 마치는 방법을 시도해 보세요."],
+      ["식사 습관", "한 번에 많이 먹는 대신 양을 줄여 나누어 보세요. 기름지거나 매운 음식, 커피 등 본인의 속쓰림이나 신물을 유발하는 항목을 줄여 보세요."],
+      ["기대할 수 있는 도움", "식사량을 줄이고 식후 바로 눕지 않으면 역류로 인한 불편을 줄이는 데 도움이 될 수 있어요."],
+    ],
+    when: "속쓰림이 자주 반복되거나 삼키기 어렵고 음식이 목에 걸리는 느낌이 있으면 진료를 받으세요.",
+    sources: [
+      ["NHS 속쓰림·역류 안내", "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/"],
+      ["CUH 역류 생활 안내", "https://www.cuh.nhs.uk/patient-information/dietary-lifestyle-advice-for-adults-with-gastro-oesophageal-reflux-disease-gord/"],
+    ],
+  },
+  nausea: {
+    name: "메스꺼움", pattern: /메스꺼|미식거|울렁|구역|구토|토할것같/, targets: [...digestivePoints, "neiguan"],
+    cards: [
+      ["자세", "메스꺼울 때는 조용히 앉아 쉬고, 먹은 뒤에는 상체를 세운 자세를 유지해 보세요."],
+      ["먹기 편한 음식", "물을 한 번에 많이 마시기보다 조금씩 마셔 보세요. 음식을 먹을 수 있으면 밥, 토스트, 크래커처럼 담백한 것을 소량 먹어 볼 수 있어요."],
+      ["기대할 수 있는 도움", "물을 조금씩 마시면 수분을 보충하는 데 도움이 되고, 담백한 음식은 메스꺼울 때 먹기 편할 수 있어요."],
+    ],
+    when: "구토가 계속되거나 물도 유지하기 어렵다면 의료진에게 연락하세요.",
+    sources: [
+      ["미국 국립의학도서관 메스꺼움 안내", "https://medlineplus.gov/ency/patientinstructions/000122.htm"],
+    ],
+  },
+  eyes: {
+    name: "눈 피로", pattern: /눈피로|눈이피곤|눈이피로|눈뻑뻑|눈이뻑뻑|눈건조|눈이건조|눈이침침|눈이따가|눈따가/, targets: ["eyes", "yintang", "taiyang"],
+    cards: [
+      ["화면 보는 자세", "화면을 조금 아래로 내려다보는 높이에 놓고, 눈이 긴장되지 않는 거리에서 보세요."],
+      ["눈 쉬게 하기", "화면을 오래 볼 때는 20분마다 약 20초 동안 먼 곳을 바라보세요. 의식적으로 자주 눈을 깜빡여 보세요."],
+      ["기대할 수 있는 도움", "중간에 가까이 보는 작업을 쉬고 눈을 깜빡이면 화면을 오래 볼 때의 불편과 건조함을 줄이는 데 도움이 될 수 있어요."],
+    ],
+    when: "쉬어도 불편이 계속되면 안과에 문의하세요. 갑자기 시력이 떨어지거나 심한 눈 통증이 생기면 즉시 진료를 받으세요.",
+    sources: [
+      ["미국안과학회 눈 피로 안내", "https://www.aao.org/eye-health/diseases/what-is-eye-strain"],
+      ["NHS 시력 변화 안내", "https://www.nhs.uk/conditions/vision-loss/"],
+    ],
+  },
+  headache: {
+    name: "두통",
+    pattern: /두통|머리(?:가|는|도)?(?:너무|많이|좀|계속|갑자기|심하게){0,2}(?:아프|아파|아픔|통증|지끈|욱신|띵|무겁|무거|깨질|터질|쪼개질)|(?:관자놀이|앞머리|뒷머리)(?:가|에)?(?:아프|아파|아픔|통증|지끈|욱신|띵)/,
+    targets: ["hegu", "yintang", "taiyang"],
+    cards: [
+      ["물과 식사", "물을 충분히 마시고 식사를 거르지 마세요."],
+      ["잠깐 쉬기", "오래 보던 화면에서 눈을 떼고 편한 곳에서 잠시 쉬어 보세요."],
+      ["두통 기록", "반복된다면 시작 시각, 지속 시간, 함께 나타난 증상을 기록해 두면 진료 때 설명하기 쉬워요."],
+    ],
+    when: "두통이 반복되거나 점점 심해지거나 쉬어도 나아지지 않으면 진료를 받으세요.",
+    sources: [
+      ["NHS 두통 생활 팁과 진료 안내", "https://www.nhs.uk/symptoms/headaches/"],
+      ["NICE 두통 기록 안내", "https://www.nice.org.uk/guidance/cg150/chapter/Recommendations"],
+    ],
+  },
+  jaw: {
+    name: "턱 주변 불편", mode: "face", targets: ["jiache"],
+    pattern: /턱(?:관절|주변)?(?:이|가|에)?(?:아프|아파|아픔|통증|불편|뻐근|딱딱|걸리|잠기)|(?:씹을때|입을벌리면)턱|턱에서소리/,
+    cards: [
+      ["턱에 힘 빼기", "음식을 씹을 때를 빼고 위아래 치아를 가볍게 떼고, 턱에 힘을 빼 보세요."],
+      ["부드러운 음식", "씹을 때 불편하다면 한동안 달걀찜이나 수프처럼 부드러운 음식을 먹고 껌이나 질긴 음식은 피하세요."],
+    ],
+    when: "턱의 불편함이 반복되거나 계속되면 치과나 의료기관에 문의하세요. 입을 열기 어렵거나 먹거나 마시기 어렵다면 신속히 진료를 받으세요.",
+    sources: [["NHS 턱관절 불편 안내", "https://www.nhs.uk/conditions/temporomandibular-disorder-tmd/"]],
+  },
+  hand: {
+    name: "손·손목 불편", mode: "back", targets: ["zhongzhu"],
+    pattern: /손목|손등|손(?:이|가|에)(?:아프|아파|아픔|통증|불편|뻐근|저리)/,
+    cards: [
+      ["부담 줄이기", "손목을 반복해서 굽히거나 물건을 꽉 쥐는 동작이 아프면 잠시 줄여 보세요."],
+      ["가볍게 움직이기", "다친 상황이 아니고 뻣뻣함이 가벼울 때는 통증이 심해지지 않는 범위에서 손과 손목을 부드럽게 움직여 보세요."],
+    ],
+    when: "통증이 반복되거나 감각이 줄면 진료를 받으세요. 다친 뒤 통증이 심하고 손목을 움직이기 어렵거나 모양이 달라졌다면 신속히 진료를 받으세요.",
+    sources: [["NHS 손목 통증 안내", "https://www.nhs.uk/symptoms/hand-pain/wrist-pain/"]],
+  },
+};
+const chains = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [17, 0]];
+const fingerLines = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+const model = [
+  [0, 1.53, -.08],
+  [-.55, .95, .10], [-1.03, .59, .16], [-1.40, .25, .16], [-1.68, .04, .17],
+  [-.78, -.16, .01], [-.94, -.87, .04], [-1.03, -1.40, .03], [-1.09, -1.77, .06],
+  [-.24, -.32, .03], [-.27, -1.15, .03], [-.27, -1.76, .05], [-.27, -2.17, .09],
+  [.29, -.24, .00], [.35, -.98, .00], [.40, -1.51, .04], [.44, -1.87, .08],
+  [.79, .02, -.03], [.88, -.56, -.02], [.96, -.98, .02], [1.02, -1.29, .04],
+];
+const palm = [
+  [-.53, 1.62, -.08], [-.68, 1.10, .01], [-.96, .70, .11], [-.97, .32, .05],
+  [-.94, -.17, .02], [-.63, -.34, .01], [-.26, -.49, .02], [.18, -.44, .01],
+  [.61, -.29, -.01], [.96, -.02, -.03], [.93, .59, -.06], [.69, 1.07, -.08], [.54, 1.62, -.08],
+];
+const spreadHandOutline = new Path2D(`
+  M 79 289
+  C 80 270 69 255 56 239 C 42 222 36 200 31 178
+  L 19 136 C 15 122 18 114 26 112 C 34 110 41 116 45 128
+  L 59 171 C 61 178 66 176 65 169
+  L 51 70 C 49 56 53 47 63 45 C 73 43 81 50 83 63
+  L 94 151 C 95 158 101 157 101 149
+  L 92 30 C 91 16 98 7 109 7 C 120 7 126 17 127 30
+  L 129 148 C 129 156 135 156 136 148
+  L 143 54 C 144 40 151 33 161 34 C 172 35 178 45 177 58
+  L 168 176 C 167 190 173 194 181 186
+  C 188 177 194 164 203 159 C 214 151 226 154 230 161
+  C 235 170 228 182 219 193 L 194 222
+  C 178 242 156 255 154 275 L 154 289 Z
+`);
+const cameraGuideCreases = new Path2D(`
+  M 61 190 C 83 177 107 173 130 176
+  M 68 211 C 92 195 117 189 152 189
+  M 151 191 C 122 205 118 234 128 258
+`);
+const faceGuideOutline = new Path2D(`
+  M 125 15 C 184 15 219 60 216 123 C 214 184 195 224 161 251 Q 125 284 89 251
+  C 55 224 36 184 34 123 C 31 60 66 15 125 15 Z
+`);
+const modes = { reference: "2D 그림", overlay: "손 위 표시" };
+const cameraViews = {
+  camera: { zone: "palm", subject: "손", instruction: "손바닥을 카메라 쪽으로 향하고 한 손을 펴 주세요." },
+  back: { zone: "back", subject: "손", instruction: "손등을 카메라 쪽으로 향하고 한 손을 펴 주세요." },
+  face: { zone: "face", subject: "얼굴", instruction: "한 사람의 얼굴 정면이 이마부터 턱까지 보이게 맞춰 주세요." },
+  combined: { zone: "combined", subject: "손·얼굴", instruction: "얼굴 옆에서 한 손을 펼쳐 주세요. 손목의 내관을 보려면 손바닥을 카메라로 향하고 팔꿈치까지 비춰 주세요." },
+};
+const zoneNotices = {
+  palm: "빨간 점은 기존 2D 손 지압점 도표의 참고 위치예요. 원본 이미지에 매경헬스가 출처로 적혀 있어요.",
+  back: "손등을 카메라 쪽으로 보여 주세요. 빨간 점은 손의 기준점으로 계산한 대략적인 위치예요.",
+  face: "빨간 점은 얼굴 기준점으로 계산한 대략적인 위치예요. 정수리와 뒷목은 두통 참고 그림에서 확인할 수 있어요.",
+  combined: "얼굴과 선택한 손 방향의 참고 위치가 보여요. 내관은 손바닥을 향하게 하고 팔꿈치까지 비추면 표시돼요.",
+};
+const library = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32";
+const handModelUrl = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const faceModelUrl = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const poseModelUrl = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const get = (id) => document.getElementById(id);
+const stage = get("stage");
+const scene = stage.getContext("2d");
+const video = get("feed");
+const frameCanvas = document.createElement("canvas");
+frameCanvas.width = stage.width;
+frameCanvas.height = stage.height;
+const frameScene = frameCanvas.getContext("2d");
+const trialCanvas = get("trial-stage");
+const referenceCanvas = get("reference");
+const chartSelect = get("chart-point");
+const symptomButtons = [...document.querySelectorAll("[data-symptom]")];
+const viewButtons = [...document.querySelectorAll("[data-view]")];
+const sideButtons = [...document.querySelectorAll("[data-combined-side]")];
+const headachePins = [...document.querySelectorAll(".headache-pin")];
+const option = { mode: "demo", point: "all", symptom: "", urgent: false, angle: 0, skeleton: false, inspected: "", handSide: "palm" };
+const camera = { generation: 0, viewRevision: 0, status: "idle", stream: null, task: null, raf: 0, lastFrame: -1, lastRun: -Infinity, landmarks: null, combined: null, frameBox: null };
+const photo = { generation: 0, image: null, landmarks: null, pending: false, message: "손바닥 전체가 나온 사진을 골라 주세요." };
+const trial = { state: "idle", tasks: [], index: 0, records: [], cursor: null, selected: null, started: 0 };
+const tasks = new Map();
+let displayedPoints = [];
+
+function handProjection(width, height, degrees, mirror = false) {
+  const rad = degrees * Math.PI / 180;
+  const cosine = Math.cos(rad);
+  const sine = Math.sin(rad);
+  const scale = Math.min(width * .22, height * .21);
+  return ([x, y, z]) => {
+    const depth = z * cosine - x * sine;
+    const perspective = 1 / (1 + depth * .13);
+    return {
+      x: width * .50 + (x * cosine + z * sine) * scale * perspective * (mirror ? -1 : 1),
+      y: height * .555 + y * scale * perspective,
+    };
+  };
+}
+
+function line(ctx, locations) {
+  ctx.beginPath();
+  for (const [index, point] of locations.entries()) {
+    if (index === 0) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
+  }
+}
+
+function dot(ctx, point, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawHeadacheDiagrams() {
+  const surface = (id) => {
+    const ctx = get(id).getContext("2d");
+    const skin = ctx.createLinearGradient(30, 20, 191, 170);
+    skin.addColorStop(0, "#fbe4cf");
+    skin.addColorStop(1, "#edc1a7");
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = "#91644f";
+    ctx.lineWidth = 1.65;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    return ctx;
+  };
+
+  const hand = surface("headache-hand");
+  hand.save();
+  hand.translate(50, 8);
+  hand.scale(.56, .56);
+  hand.lineWidth = 2.8;
+  hand.fill(spreadHandOutline);
+  hand.stroke(spreadHandOutline);
+  const nails = new Path2D(`
+    M 23 130 Q 21 118 28 117 Q 35 116 39 131 L 40 136 Q 34 141 27 139 Z
+    M 56 65 Q 55 51 64 50 Q 74 49 77 62 L 78 73 Q 69 77 59 74 Z
+    M 98 31 Q 97 14 109 13 Q 120 13 121 30 L 122 41 Q 111 46 99 42 Z
+    M 149 56 Q 150 40 161 40 Q 171 41 171 55 L 170 65 Q 158 69 148 65 Z
+    M 208 164 Q 220 155 225 163 Q 229 170 221 178 L 211 186 Q 204 183 201 175 Z
+  `);
+  hand.fillStyle = "#fff1e9";
+  hand.strokeStyle = "#b98773";
+  hand.lineWidth = 1.5;
+  hand.fill(nails);
+  hand.stroke(nails);
+  hand.stroke(new Path2D(`
+    M 40 153 L 46 151 M 65 92 L 78 90 M 103 67 L 118 67 M 147 90 L 162 92
+    M 70 218 Q 80 231 95 241 M 158 180 Q 147 206 127 235
+  `));
+  hand.restore();
+
+  const front = surface("headache-front");
+  const face = new Path2D(`
+    M 120 17 C 154 17 177 42 175 73 C 187 68 192 81 187 94 Q 184 105 174 108
+    C 170 130 153 146 137 152 L 139 163 Q 153 167 170 173 L 70 173
+    Q 87 167 101 163 L 103 152 C 87 146 70 130 66 108 Q 56 105 53 94
+    C 48 81 53 68 65 73 C 63 42 86 17 120 17 Z
+  `);
+  front.fill(face);
+  front.stroke(face);
+  front.stroke(new Path2D(`
+    M 80 72 Q 94 66 108 73 M 132 73 Q 146 66 160 72
+    M 81 87 Q 94 78 106 86 Q 93 93 81 87
+    M 134 86 Q 146 78 159 87 Q 147 93 134 86
+    M 118 88 Q 116 103 113 107 Q 120 112 127 107
+    M 107 125 Q 120 129 133 125 M 111 130 Q 120 134 129 130
+    M 67 100 Q 62 98 59 88 M 173 100 Q 178 98 181 88
+  `));
+  dot(front, { x: 94, y: 86 }, 2.6, "#79503f");
+  dot(front, { x: 146, y: 86 }, 2.6, "#79503f");
+
+  const back = surface("headache-back");
+  const head = new Path2D(`
+    M 120 17 C 149 17 174 42 173 74 Q 185 70 185 86 Q 185 102 174 105
+    Q 170 118 152 125 L 155 142 Q 162 154 190 167 L 194 173 H 46 L 50 167
+    Q 78 154 85 142 L 88 125 Q 70 118 66 105 Q 55 102 55 86 Q 55 70 67 74
+    C 66 42 91 17 120 17 Z
+  `);
+  back.fill(head);
+  back.stroke(head);
+  back.fillStyle = "#b18c78";
+  const hair = new Path2D(`
+    M 120 17 C 149 17 174 42 173 74 Q 172 96 160 111
+    C 149 113 149 108 143 110 Q 120 126 97 110 C 91 108 91 113 80 111
+    Q 68 96 67 74 C 66 42 91 17 120 17 Z
+  `);
+  back.fill(hair);
+  back.stroke(hair);
+  back.strokeStyle = "#a97c68";
+  back.stroke(new Path2D(`
+    M 91 119 Q 107 127 110 148 M 149 119 Q 133 127 130 148
+    M 120 132 L 120 159 M 62 82 Q 59 92 67 97 M 178 82 Q 181 92 173 97
+  `));
+}
+
+function background(ctx, width, height, diagram = false) {
+  const glow = ctx.createRadialGradient(width * .51, height * .42, 0, width * .51, height * .43, width * .70);
+  glow.addColorStop(0, diagram ? "#fffdfa" : "#28564e");
+  glow.addColorStop(1, diagram ? "#f4ebe1" : "#102f2b");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = diagram ? "#8c59331d" : "#d5fff02a";
+  for (let y = 12; y < height; y += 17) {
+    for (let x = 12; x < width; x += 17) ctx.fillRect(x, y, 1, 1);
+  }
+}
+
+function marker(ctx, point, color = "#8ef3cd") {
+  dot(ctx, point, 15, "#102f2bc9");
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 11, 0, Math.PI * 2);
+  ctx.stroke();
+  dot(ctx, point, 4, color);
+}
+
+function bones(ctx, locations) {
+  if (!locations) return;
+  ctx.lineWidth = 1.45;
+  ctx.strokeStyle = "#e7fff4bc";
+  for (const chain of chains) {
+    const coords = chain.map((index) => locations[index]);
+    if (coords.some((coord) => !coord)) continue;
+    line(ctx, coords);
+    ctx.stroke();
+  }
+  for (const location of locations) {
+    if (location) dot(ctx, location, 2.35, "#dafff0");
+  }
+}
+
+function drawModel(canvas, angle, { target, skeleton, cursor, picked, diagram } = {}) {
+  const ctx = canvas.getContext("2d");
+  const { width, height } = canvas;
+  background(ctx, width, height, diagram);
+  const project = handProjection(width, height, angle, diagram);
+  const positions = model.map(project);
+  const sine = Math.abs(Math.sin(angle * Math.PI / 180));
+  const scale = Math.min(width * .22, height * .21);
+  const shade = ctx.createLinearGradient(width * .35, height * .1, width * .68, height * .83);
+  shade.addColorStop(0, diagram ? "#f4d9ac" : "#83bcb0");
+  shade.addColorStop(.56, diagram ? "#e9c798" : "#629b8c");
+  shade.addColorStop(1, diagram ? "#d8ae78" : "#3f7569");
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = shade;
+  for (const [index, finger] of fingerLines.entries()) {
+    const coords = finger.map((id) => positions[id]);
+    for (let joint = 1; joint < coords.length; joint += 1) {
+      line(ctx, [coords[joint - 1], coords[joint]]);
+      ctx.lineWidth = scale * (.33 - (joint - 1) * .038 - (index === 4 ? .032 : 0)) * (1 - sine * .32);
+      ctx.stroke();
+    }
+  }
+  const surface = palm.map(project);
+  line(ctx, surface);
+  ctx.closePath();
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.strokeStyle = diagram ? "#8a562a45" : "#b7e7d745";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  if (skeleton) bones(ctx, positions);
+  if (target) marker(ctx, positions[points[target].index]);
+  if (picked) marker(ctx, picked, "#ffc990");
+  if (cursor) {
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    line(ctx, [{ x: cursor.x - 8, y: cursor.y }, { x: cursor.x + 8, y: cursor.y }]);
+    ctx.stroke();
+    line(ctx, [{ x: cursor.x, y: cursor.y - 8 }, { x: cursor.x, y: cursor.y + 8 }]);
+    ctx.stroke();
+  }
+  return positions;
+}
+
+function chartZone(mode = option.mode) {
+  return cameraViews[mode]?.zone || "palm";
+}
+
+function availableChartPoints(zone = chartZone()) {
+  if (zone !== "combined") return pointsByZone[zone];
+  const hand = pointsByZone[option.handSide];
+  return option.handSide === "palm"
+    ? [...hand, innerWristPoint, ...pointsByZone.face] : [...hand, ...pointsByZone.face];
+}
+
+function chartMatches(profile, zone = chartZone()) {
+  return profile ? availableChartPoints(zone).filter((point) => profile.targets.includes(point.id)) : [];
+}
+
+function syncChartSelect(keepPoint) {
+  const zone = chartZone();
+  const profile = symptoms[option.symptom];
+  chartSelect.replaceChildren(new Option("전체 점과 이름", "all"));
+  if (profile) {
+    const name = chartMatches(profile, zone).length ? "참고 위치" : "이 보기에는 표시 없음";
+    chartSelect.add(new Option(`${profile.name} · ${name}`, "symptom"));
+  }
+  for (const point of availableChartPoints(zone)) chartSelect.add(new Option(`${point.label} · ${point.area}`, point.id));
+  option.point = [...chartSelect.options].some((item) => item.value === keepPoint) ? keepPoint : profile ? "symptom" : "all";
+  option.inspected = "";
+  chartSelect.value = option.point;
+  get("chart-notice").textContent = zoneNotices[zone];
+}
+
+function weightedLocation(landmarks, weights) {
+  const center = { x: 0, y: 0 };
+  for (const [index, weight] of weights) {
+    if (!landmarks[index]) return null;
+    center.x += landmarks[index].x * weight;
+    center.y += landmarks[index].y * weight;
+  }
+  return center;
+}
+
+function includesPoint(selection, id) {
+  return selection === "all" || selection === id || (Array.isArray(selection) && selection.includes(id));
+}
+
+function chartAnchors(landmarks, selection = "all", zone = "palm") {
+  const mirror = zone !== "face" && landmarks[4] && landmarks[20] && landmarks[4].x < landmarks[20].x;
+  const items = [];
+  for (const point of pointsByZone[zone]) {
+    if (!includesPoint(selection, point.id)) continue;
+    const center = weightedLocation(landmarks, point.bind);
+    if (!center) continue;
+    let dots = [center];
+    if (point.opposite) {
+      const opposite = weightedLocation(landmarks, point.opposite);
+      if (!opposite) continue;
+      dots.push(opposite);
+    }
+    if (point.paired && landmarks[5] && landmarks[17]) {
+      const distal = landmarks[11];
+      const tip = landmarks[12];
+      const length = distance(distal, tip);
+      const radius = Math.min(9, distance(landmarks[5], landmarks[17]) * .058);
+      if (length > 0) {
+        const dx = -(tip.y - distal.y) * radius / length;
+        const dy = (tip.x - distal.x) * radius / length;
+        dots = [{ x: center.x - dx, y: center.y - dy }, { x: center.x + dx, y: center.y + dy }];
+      }
+    }
+    const side = mirror ? (point.side === "left" ? "right" : "left") : point.side;
+    items.push({ ...point, center, dots, side });
+  }
+  return items;
+}
+
+function drawAreaOverview() {
+  const drawPoint = (ctx, position, radius = 4) => {
+    dot(ctx, position, radius + 1.35, "#fff6ef");
+    dot(ctx, position, radius, "#cf2835");
+  };
+  const label = (ctx, text, x, y, align = "left") => {
+    ctx.fillStyle = "#593a36";
+    ctx.font = "700 13px system-ui, sans-serif";
+    ctx.textAlign = align;
+    ctx.fillText(text, x, y);
+  };
+
+  const back = get("overview-back").getContext("2d");
+  back.drawImage(get("headache-hand"), 0, 0);
+  drawPoint(back, { x: 137, y: 120 });
+  drawPoint(back, { x: 88, y: 113 });
+  label(back, "합곡", 148, 124);
+  label(back, "중저", 77, 117, "right");
+
+  const palmCard = get("overview-palm");
+  const palmCtx = palmCard.getContext("2d");
+  const landmarks = drawModel(palmCard, 0, { diagram: true });
+  for (const item of chartAnchors(landmarks)) {
+    for (const point of item.dots) drawPoint(palmCtx, point, item.paired ? 2.4 : 3);
+  }
+
+  const face = get("overview-face").getContext("2d");
+  face.drawImage(get("headache-front"), 0, 0);
+  for (const [x, y] of [[120, 74], [74, 74], [166, 74], [86, 124], [154, 124]]) drawPoint(face, { x, y });
+  label(face, "인당", 120, 63, "center");
+  label(face, "태양", 64, 66, "right");
+  label(face, "협거", 164, 129);
+
+  const wrist = get("overview-wrist").getContext("2d");
+  const skin = wrist.createLinearGradient(92, 22, 159, 168);
+  skin.addColorStop(0, "#fbe4cf");
+  skin.addColorStop(1, "#edc1a7");
+  wrist.fillStyle = skin;
+  wrist.strokeStyle = "#91644f";
+  wrist.lineWidth = 1.25;
+  const arm = new Path2D(`M 106 109 C 106 129 101 155 95 177 H 145 C 139 156 134 129 134 109 Z`);
+  wrist.fill(arm);
+  wrist.stroke(arm);
+  wrist.save();
+  wrist.translate(76, 7);
+  wrist.scale(.38, .38);
+  wrist.lineWidth = 2.9;
+  wrist.fill(spreadHandOutline);
+  wrist.stroke(spreadHandOutline);
+  wrist.strokeStyle = "#b78974";
+  wrist.stroke(cameraGuideCreases);
+  wrist.restore();
+  wrist.strokeStyle = "#a87c67";
+  wrist.stroke(new Path2D(`M 108 122 Q 120 126 132 122 M 114 128 Q 117 149 111 168 M 126 128 Q 123 149 129 168`));
+  drawPoint(wrist, { x: 120, y: 150 });
+  label(wrist, "내관", 142, 154);
+}
+
+function chartSelection() {
+  if (option.urgent) return [];
+  return option.point === "symptom" ? symptoms[option.symptom]?.targets || [] : option.point;
+}
+
+function matchSymptom(message) {
+  const text = message.normalize("NFKC").replace(/[\s,.!?~·]/g, "");
+  const urgentHeadache = symptoms.headache.pattern.test(text) && (
+    /벼락두통|최악의두통|가장심한두통|말이어눌|말이안나|말을못|말하기어렵|한쪽.{0,8}(?:힘이빠|마비|감각이없)|경련|의식을잃/.test(text)
+    || (/갑자기|갑작스|벼락처럼|번개처럼/.test(text) && /극심|심한|심하|심해|너무아|깨질|터질|쪼개질/.test(text))
+    || (/고열|열이(?:나|높)|열도나/.test(text) && /목이?뻣뻣|목이굳|목이안숙/.test(text))
+  );
+  if (urgentHeadache || /토혈|피를토|피가섞인구토|검고끈적한변|검은타르변|흑변|가슴통증|가슴이아|가슴이조|흉통|호흡곤란|숨쉬기어려|숨쉬기힘들|갑자기앞이안보|갑자기안보|갑자기시력이|갑작스러운시력상실|심한복통|갑자기심하게배/.test(text)) {
+    return { urgent: true, keys: [] };
+  }
+  let keys = Object.keys(symptoms).filter((key) => symptoms[key].pattern.test(text));
+  if (!keys.length && /^(배|복부|위|속|명치)(가|이|이요)?(불편해요|불편함|불편|요)?$/.test(text)) {
+    keys = ["indigestion", "reflux", "nausea"];
+  } else if (!keys.length && /^(눈|안구)(이|이요)?(불편해요|불편함|불편|요)?$/.test(text)) {
+    return { promptEye: true, keys: [] };
+  }
+  return { keys };
+}
+
+function selectHeadachePoint(point) {
+  for (const pin of headachePins) {
+    pin.setAttribute("aria-pressed", String(pin.dataset.point === point));
+  }
+  const detail = get("headache-map-detail");
+  if (!point) {
+    detail.textContent = "태양과 풍지는 양쪽 위치를 표시했어요.";
+    return;
+  }
+  const location = get(`headache-${point}`);
+  detail.textContent = `${location.querySelector("dt").textContent} · ${location.querySelector("dd").textContent}`;
+}
+
+function showSymptom(key, message = "", urgent = false, suggestions = []) {
+  const profile = symptoms[key];
+  const headache = key === "headache";
+  option.symptom = key;
+  option.urgent = urgent;
+  const needsPalm = profile && !headache && !chartMatches(profile).length;
+  const leaveOverview = option.mode === "overview" && (urgent || (profile && !headache));
+  const nextMode = option.mode === "combined" && profile ? option.mode
+    : profile?.mode || (needsPalm || leaveOverview ? "demo" : option.mode);
+  for (const button of symptomButtons) {
+    const id = button.dataset.symptom;
+    button.setAttribute("aria-pressed", String(id === key));
+    button.classList.toggle("suggested", suggestions.includes(id));
+  }
+  get("urgent-note").hidden = !urgent;
+  get("overview-link").hidden = urgent;
+  get("headache-points").hidden = !headache;
+  get("headache-chart-link").hidden = !headache;
+  get("acupressure-tips").hidden = urgent;
+  if (headache) selectHeadachePoint();
+  const status = get("symptom-status");
+  const labels = [...new Set(chartMatches(profile, chartZone(nextMode)).map((point) => point.label))];
+  status.textContent = message || (headache ? "손등과 머리·목의 두통 혈자리 위치를 찾았어요."
+    : labels.length ? `‘${labels.join("’, ‘")}’ 참고 위치와 생활 팁을 찾았어요.` : "");
+  status.hidden = !status.textContent;
+  get("guidance-content").hidden = !profile;
+  get("guidance-empty").hidden = Boolean(profile);
+  get("guidance-empty-text").textContent = urgent ? "위에 표시된 도움 안내를 먼저 확인하세요." : "증상을 고르면 여기에 생활 팁과 출처가 나와요.";
+  const emptyLink = get("guidance-empty-link");
+  emptyLink.textContent = urgent ? "도움 안내 보기" : "증상 고르기";
+  emptyLink.href = urgent ? "#urgent-note" : "#finder";
+  if (profile) {
+    for (const [index, suffix] of ["first", "second"].entries()) {
+      const [label, text] = profile.cards[index];
+      get(`quick-${suffix}-label`).textContent = label;
+      get(`quick-${suffix}`).textContent = text.match(/^[^.]+\./)?.[0] || text;
+    }
+    get("guidance-symptom").textContent = profile.name;
+    const cards = profile.cards.map(([label, text]) => {
+      const card = document.createElement("article");
+      card.className = "panel guide-card";
+      const title = document.createElement("h3");
+      title.textContent = label;
+      const body = document.createElement("p");
+      body.textContent = text;
+      card.append(title, body);
+      return card;
+    });
+    get("guidance-cards").replaceChildren(...cards);
+    get("guidance-when").textContent = profile.when;
+    get("nausea-research").hidden = key !== "nausea";
+    const links = profile.sources.map(([label, url]) => {
+      const link = document.createElement("a");
+      link.textContent = label;
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      return link;
+    });
+    get("guidance-sources").replaceChildren(...links);
+  }
+  if (nextMode === option.mode) {
+    syncChartSelect();
+    sceneControls();
+    renderStage();
+  } else {
+    selectMode(nextMode);
+  }
+  if (profile) get(headache ? "headache-points" : "viewer").focus();
+}
+
+function layoutLane(items, height) {
+  const top = 24;
+  const bottom = height - 47;
+  const gap = 34;
+  const sorted = [...items].sort((a, b) => a.center.y - b.center.y);
+  let previous = top - gap;
+  for (const item of sorted) {
+    item.labelY = Math.max(previous + gap, Math.min(bottom, item.center.y));
+    previous = item.labelY;
+  }
+  let next = bottom + gap;
+  for (const item of sorted.slice().reverse()) {
+    item.labelY = Math.min(next - gap, item.labelY);
+    next = item.labelY;
+  }
+  return sorted;
+}
+
+function paintChart(ctx, canvas, landmarks, selection, zone = "palm") {
+  paintChartAnchors(ctx, canvas, chartAnchors(landmarks, selection, zone));
+}
+
+function paintChartAnchors(ctx, canvas, anchors) {
+  displayedPoints = anchors;
+  const left = layoutLane(anchors.filter((item) => item.side === "left"), canvas.height);
+  const right = layoutLane(anchors.filter((item) => item.side === "right"), canvas.height);
+  ctx.save();
+  ctx.font = "700 22px system-ui, 'Malgun Gothic', sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  for (const item of [...left, ...right]) {
+    const isLeft = item.side === "left";
+    const width = ctx.measureText(item.label).width + 18;
+    const x = isLeft ? 14 : canvas.width - 14 - width;
+    const edge = isLeft ? x + width : x;
+    const bend = edge + (isLeft ? 13 : -13);
+    ctx.strokeStyle = "#a83c43";
+    ctx.lineWidth = 1.65;
+    for (const point of item.dots) {
+      line(ctx, [point, { x: bend, y: item.labelY }, { x: edge, y: item.labelY }]);
+      ctx.stroke();
+    }
+    ctx.fillStyle = item.id === option.inspected ? "#ffe2e0" : "#fffcf7";
+    ctx.fillRect(x, item.labelY - 13, width, 27);
+    ctx.fillStyle = "#381b1c";
+    ctx.fillText(item.label, x + 9, item.labelY + 1);
+  }
+  for (const item of anchors) {
+    for (const point of item.dots) {
+      const radius = item.paired ? 4.1 : 7.5;
+      dot(ctx, point, radius + 1.5, "#fff4ea");
+      dot(ctx, point, radius, "#cf2835");
+      if (item.id === option.inspected) {
+        ctx.strokeStyle = "#7e2031";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function fit(sourceWidth, sourceHeight, width, height) {
+  if (sourceWidth < 1 || sourceHeight < 1) return null;
+  const scale = Math.min(width / sourceWidth, height / sourceHeight);
+  const boxWidth = sourceWidth * scale;
+  const boxHeight = sourceHeight * scale;
+  return { x: (width - boxWidth) / 2, y: (height - boxHeight) / 2, width: boxWidth, height: boxHeight };
+}
+
+function framePoint(point, box, mirror) {
+  return { x: box.x + (mirror ? 1 - point.x : point.x) * box.width, y: box.y + point.y * box.height };
+}
+
+function checkHand(hands, box, zone = "palm") {
+  const surface = zone === "back" ? "손등" : "손바닥";
+  if (hands.length > 1) return { message: "손이 두 개 보여요. 한 손만 화면에 남겨 주세요." };
+  const landmarks = hands[0];
+  if (!landmarks || landmarks.length !== model.length) {
+    return { message: `${surface} 전체가 보이도록 한 손을 펴 주세요.` };
+  }
+  const margin = .035;
+  if (landmarks.some(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y)
+    || x < margin || x > 1 - margin || y < margin || y > 1 - margin)) {
+    return { message: "손목과 손가락 끝까지 화면 안에 들어오게 맞춰 주세요." };
+  }
+  const mapped = landmarks.map((point) => framePoint(point, box, false));
+  const palmLength = distance(mapped[0], mapped[9]);
+  if (palmLength < Math.min(box.width, box.height) * .11) {
+    return { message: "손이 작게 보여요. 조금 더 가까이 보여 주세요." };
+  }
+  if (distance(mapped[5], mapped[17]) < palmLength * .46
+    || [5, 9, 13, 17].some((index) => distance(mapped[index], mapped[index + 3]) < palmLength * .36)) {
+    return { message: `${surface}을 카메라 쪽으로 향하고 손가락을 펴 주세요.` };
+  }
+  return { landmarks };
+}
+
+function checkFace(faces, box, minWidth = .23) {
+  if (faces.length > 1) return { message: "한 사람의 얼굴만 화면 안에 남겨 주세요." };
+  const landmarks = faces[0];
+  if (!landmarks || landmarks.length < 468) return { message: cameraViews.face.instruction };
+  if (landmarks.some(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y)
+    || x < .03 || x > .97 || y < .03 || y > .97)) {
+    return { message: "이마와 턱이 잘리지 않도록 얼굴 전체를 화면 안에 맞춰 주세요." };
+  }
+  const [left, right, nose, eyeLeft, eyeRight] = [234, 454, 1, 33, 263].map((index) => framePoint(landmarks[index], box, false));
+  const faceWidth = distance(left, right);
+  if (faceWidth < Math.min(box.width, box.height) * minWidth) return { message: "얼굴이 작게 보여요. 카메라에 조금 더 가까이 와 주세요." };
+  const asymmetry = Math.abs(distance(nose, left) - distance(nose, right)) / faceWidth;
+  if (asymmetry > .29 || Math.abs(eyeLeft.y - eyeRight.y) > distance(eyeLeft, eyeRight) * .4) {
+    return { message: "고개를 돌리거나 기울이지 말고 카메라 정면을 봐 주세요." };
+  }
+  return { landmarks };
+}
+
+function locateInnerWrist(hand, pose, box) {
+  if (!pose?.length) return null;
+  const wrist = framePoint(hand[0], box, true);
+  const palmLength = distance(wrist, framePoint(hand[9], box, true));
+  const inFrame = (landmark) => landmark && landmark.visibility >= .55
+    && landmark.x >= .025 && landmark.x <= .975 && landmark.y >= .025 && landmark.y <= .975;
+  let match = null;
+  for (const [elbowIndex, wristIndex] of [[13, 15], [14, 16]]) {
+    const elbowLandmark = pose[elbowIndex];
+    const wristLandmark = pose[wristIndex];
+    if (!inFrame(elbowLandmark) || !inFrame(wristLandmark)) continue;
+    const error = distance(wrist, framePoint(wristLandmark, box, true));
+    const elbow = framePoint(elbowLandmark, box, true);
+    const length = distance(wrist, elbow);
+    if (error > palmLength * .65 || length < palmLength || length > palmLength * 5) continue;
+    if (!match || error < match.error) match = { elbow, error };
+  }
+  if (!match) return null;
+  // Use the wrist-to-elbow axis for a visual estimate of 2 out of 12 body cun.
+  return { x: wrist.x + (match.elbow.x - wrist.x) / 6, y: wrist.y + (match.elbow.y - wrist.y) / 6 };
+}
+
+function paintCameraGuide(ctx, box, zone) {
+  const scale = Math.min(box.width / 305, box.height / 385);
+  const outline = zone === "face" ? faceGuideOutline : spreadHandOutline;
+  ctx.save();
+  ctx.translate(box.x + (box.width - 250 * scale) / 2, box.y + (box.height - 300 * scale) * .36);
+  ctx.scale(scale, scale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.fillStyle = "#e1fcf318";
+  ctx.fill(outline);
+  ctx.setLineDash([7, 5]);
+  ctx.strokeStyle = "#092520b8";
+  ctx.lineWidth = 4.5;
+  ctx.stroke(outline);
+  ctx.strokeStyle = "#e9fff3";
+  ctx.lineWidth = 2.25;
+  ctx.stroke(outline);
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#e9fff375";
+  ctx.lineWidth = 1.35;
+  if (zone === "palm") ctx.stroke(cameraGuideCreases);
+  ctx.restore();
+}
+
+function paintCombinedGuide(box) {
+  const width = box.width / 2;
+  paintCameraGuide(scene, { ...box, width }, "face");
+  paintCameraGuide(scene, { ...box, x: box.x + width, width }, option.handSide);
+}
+
+function paintCombinedCamera(box, selection) {
+  const frame = camera.combined;
+  if (!frame?.face && !frame?.hand) {
+    if (!option.urgent) paintCombinedGuide(box);
+    return;
+  }
+  const anchors = [];
+  if (frame.face) anchors.push(...chartAnchors(frame.face.map((point) => framePoint(point, box, true)), selection, "face"));
+  if (frame.hand) {
+    const hand = frame.hand.map((point) => framePoint(point, box, true));
+    if (option.skeleton) bones(scene, hand);
+    anchors.push(...chartAnchors(hand, selection, option.handSide));
+  }
+  if (frame.wrist && includesPoint(selection, innerWristPoint.id)) {
+    anchors.push({ ...innerWristPoint, center: frame.wrist, dots: [frame.wrist], side: frame.wrist.x < stage.width / 2 ? "left" : "right" });
+  }
+  paintChartAnchors(scene, stage, anchors);
+}
+
+function updatePointDetail() {
+  const item = displayedPoints.find((point) => point.id === option.inspected)
+    || (!option.urgent && availableChartPoints().find((point) => point.id === option.point));
+  const detail = get("point-detail");
+  if (item && detail.dataset.point !== item.id) {
+    get("point-detail-title").textContent = `${item.label} · ${item.area}`;
+    const [source, url] = item.source || ["기존 2D 손 지압점 도표 (이미지 표기 출처 매경헬스)", "#chart-evidence"];
+    get("point-detail-source").textContent = source;
+    get("point-detail-evidence").textContent = item.source
+      ? "빨간 점은 카메라에서 추정한 참고 위치예요. 이 점을 눌렀을 때 증상이 나아진다고 판단할 근거는 제한적이에요."
+      : "이 점을 눌렀을 때 해당 장기나 증상에 도움이 된다는 임상 근거는 부족해요.";
+    const link = get("point-detail-link");
+    link.href = url;
+    link.target = item.source ? "_blank" : "_self";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.source ? "위치 자료 보기" : "손 도표에 관한 근거 보기";
+    detail.dataset.point = item.id;
+  }
+  detail.hidden = !item;
+  stage.classList.toggle("has-points", displayedPoints.length > 0);
+}
+
+function nearestChartPoint(anchors, target, limit) {
+  let nearest;
+  for (const item of anchors) {
+    for (const point of item.dots) {
+      const difference = distance(point, target);
+      if (difference <= limit) {
+        nearest = item;
+        limit = difference;
+      }
+    }
+  }
+  return nearest;
+}
+
+function sceneStatus(text) {
+  const status = get("scene-status");
+  if (status.textContent !== text) status.textContent = text;
+}
+
+function sceneControls() {
+  const combined = option.mode === "combined";
+  const tab = combined ? "overview" : option.mode;
+  for (const button of viewButtons) button.setAttribute("aria-pressed", String(button.dataset.view === tab));
+  const overview = option.mode === "overview";
+  get("overview").hidden = !overview;
+  get("scene-viewport").hidden = overview;
+  get("scene-foot").hidden = overview;
+  get("point-controls").hidden = overview;
+  get("quick-guide").hidden = overview || !option.symptom;
+  get("viewer-studio").classList.toggle("overview-active", overview);
+  document.querySelector('[data-view="overview"]').disabled = option.urgent;
+  get("combined-controls").hidden = !combined;
+  for (const button of sideButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.combinedSide === option.handSide));
+    button.disabled = camera.status === "frozen" || option.urgent;
+  }
+  const cameraView = cameraViews[option.mode];
+  get("demo-controls").hidden = option.mode !== "demo";
+  get("camera-controls").hidden = !cameraView;
+  get("camera-note").hidden = !cameraView;
+  get("photo-controls").hidden = option.mode !== "photo";
+  get("skeleton-control").hidden = option.mode === "face";
+  const idleLabel = overview ? "전체 도표" : option.mode === "demo" ? "모델"
+    : option.mode === "photo" ? (photo.pending ? "분석 중" : "사진") : "대기";
+  get("mode-label").textContent = ({
+    idle: idleLabel, requesting: "카메라 연결 중", opening: "추적 준비 중",
+    live: "카메라 켜짐", frozen: "멈춘 화면", standby: "카메라 켜짐 · 추적 대기",
+  })[camera.status];
+  get("combined-start").textContent = camera.status === "idle" ? "전체 카메라 켜기" : "전체 카메라로 보기";
+  get("camera-start").disabled = camera.status !== "idle" || option.urgent;
+  get("photo-file").disabled = option.urgent;
+  get("photo-clear").disabled = !photo.pending && !photo.image;
+  const showingLiveSubject = camera.status === "live" && cameraHasSubject() && !option.urgent;
+  const button = get("freeze");
+  button.disabled = !showingLiveSubject && camera.status !== "frozen";
+  button.textContent = camera.status === "frozen" ? "다시 움직이기" : "화면 멈추기";
+  get("camera-stop").hidden = camera.status === "idle";
+}
+
+function renderStage() {
+  displayedPoints = [];
+  if (option.mode === "overview") return;
+  const zone = chartZone();
+  const selected = availableChartPoints(zone).find((point) => point.id === option.point);
+  const profile = option.point === "symptom" ? symptoms[option.symptom] : null;
+  const matches = chartMatches(profile, zone);
+  const selection = chartSelection();
+  const caption = option.urgent ? "도움 안내 확인" : selected?.label
+    || (profile && !matches.length ? "이 보기에는 표시 없음" : profile?.name || "전체 도표");
+  const summary = option.urgent ? "위에 표시된 도움 안내를 확인하세요."
+    : selected ? `${selected.label} · ${selected.area}` : matches.length ? matches.map((point) => `${point.label} · ${point.area}`).join(" / ")
+      : profile ? "이 보기에는 해당 증상의 참고 점이 없어요. 다른 보기 방식이나 생활 가이드를 살펴보세요."
+        : "전체 점을 보거나 목록에서 한 곳을 골라 확인할 수 있어요.";
+  for (const [id, text] of [["point-caption", caption], ["chart-summary", summary]]) {
+    const element = get(id);
+    if (element.textContent !== text) element.textContent = text;
+  }
+  if (option.mode === "demo") {
+    const landmarks = drawModel(stage, option.angle, { skeleton: option.skeleton, diagram: true });
+    paintChart(scene, stage, landmarks, selection);
+  } else if (option.mode === "photo") {
+    drawPhoto(selection);
+  } else {
+    drawCamera(selection, zone);
+  }
+  updatePointDetail();
+}
+
+function drawCamera(selection, zone) {
+  const { width, height } = stage;
+  const box = camera.frameBox;
+  if (!box) {
+    background(scene, width, height);
+    const viewport = { x: 0, y: 0, width, height };
+    if (!option.urgent && zone === "combined") paintCombinedGuide(viewport);
+    else if (!option.urgent) paintCameraGuide(scene, viewport, zone);
+    scene.textAlign = "center";
+    scene.font = "600 24px system-ui";
+    scene.fillStyle = "#d4f3e7";
+    const prompt = zone === "combined" ? "얼굴과 한 손을 비춰요" : `카메라를 켜고 ${zone === "face" ? "얼굴" : zone === "back" ? "손등" : "손바닥"}을 맞춰요`;
+    const pending = camera.status === "requesting" || camera.status === "opening";
+    scene.fillText(pending ? "카메라와 모델 준비 중" : prompt, width / 2, height - 50);
+    return;
+  }
+  scene.drawImage(frameCanvas, 0, 0);
+  if (zone === "combined") {
+    paintCombinedCamera(box, selection);
+    return;
+  }
+  if (!camera.landmarks) {
+    if (!option.urgent) paintCameraGuide(scene, box, zone);
+    return;
+  }
+  const positions = camera.landmarks.map((point) => framePoint(point, box, true));
+  if (option.skeleton && zone !== "face") bones(scene, positions);
+  paintChart(scene, stage, positions, selection, zone);
+}
+
+function drawPhoto(selection) {
+  const { width, height } = stage;
+  if (!photo.image) {
+    background(scene, width, height, true);
+    scene.textAlign = "center";
+    scene.font = "600 24px system-ui";
+    scene.fillStyle = "#526176";
+    scene.fillText(photo.pending ? "사진을 여는 중" : "손바닥 사진을 골라 주세요", width / 2, height / 2);
+    return;
+  }
+  const box = fit(photo.image.width, photo.image.height, width, height);
+  scene.fillStyle = "#eaf0f6";
+  scene.fillRect(0, 0, width, height);
+  scene.drawImage(photo.image, box.x, box.y, box.width, box.height);
+  if (!photo.landmarks) return;
+  const positions = photo.landmarks.map((point) => framePoint(point, box, false));
+  if (option.skeleton) bones(scene, positions);
+  paintChart(scene, stage, positions, selection);
+}
+
+function drawVideo(ctx, box) {
+  ctx.fillStyle = "#102f2b";
+  ctx.fillRect(0, 0, stage.width, stage.height);
+  ctx.save();
+  ctx.translate(stage.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, box.x, box.y, box.width, box.height);
+  ctx.restore();
+}
+
+async function loadVisionModel(mode) {
+  const { FilesetResolver, HandLandmarker, FaceLandmarker, PoseLandmarker } = await import(`${library}/vision_bundle.mjs`);
+  const wasm = await FilesetResolver.forVisionTasks(`${library}/wasm`);
+  if (mode === "FACE") {
+    return FaceLandmarker.createFromOptions(wasm, {
+      baseOptions: { modelAssetPath: faceModelUrl, delegate: "CPU" },
+      runningMode: "VIDEO",
+      numFaces: 2,
+      minFaceDetectionConfidence: .60,
+      minFacePresenceConfidence: .60,
+      minTrackingConfidence: .60,
+    });
+  }
+  if (mode === "POSE") {
+    return PoseLandmarker.createFromOptions(wasm, {
+      baseOptions: { modelAssetPath: poseModelUrl, delegate: "CPU" },
+      runningMode: "VIDEO",
+      numPoses: 1,
+      minPoseDetectionConfidence: .55,
+      minPosePresenceConfidence: .55,
+      minTrackingConfidence: .55,
+    });
+  }
+  return HandLandmarker.createFromOptions(wasm, {
+    baseOptions: { modelAssetPath: handModelUrl, delegate: "CPU" },
+    runningMode: mode,
+    numHands: 2,
+    minHandDetectionConfidence: .60,
+    minHandPresenceConfidence: .60,
+    minTrackingConfidence: .60,
+  });
+}
+
+function visionModel(mode) {
+  if (!tasks.has(mode)) {
+    tasks.set(mode, loadVisionModel(mode).catch((error) => {
+      tasks.delete(mode);
+      throw error;
+    }));
+  }
+  return tasks.get(mode);
+}
+
+async function combinedModels() {
+  const [hand, face, pose] = await Promise.all([visionModel("VIDEO"), visionModel("FACE"), visionModel("POSE")]);
+  return { hand, face, pose };
+}
+
+async function decodePhoto(file) {
+  if (file.type && (!file.type.startsWith("image/") || file.type === "image/svg+xml")) {
+    throw new Error("JPG나 PNG 같은 사진 파일을 골라 주세요.");
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function updatePhoto() {
+  if (option.mode !== "photo") return;
+  sceneControls();
+  sceneStatus(photo.message);
+  renderStage();
+}
+
+function clearPhoto() {
+  photo.generation += 1;
+  Object.assign(photo, { image: null, landmarks: null, pending: false, message: "손바닥 전체가 나온 사진을 골라 주세요." });
+  option.inspected = "";
+  updatePhoto();
+}
+
+async function showPhoto(file) {
+  if (!file || option.urgent) return;
+  const generation = ++photo.generation;
+  Object.assign(photo, { image: null, landmarks: null, pending: true, message: "사진을 여는 중이에요." });
+  option.inspected = "";
+  updatePhoto();
+  let failure = "사진을 열 수 없어요. JPG나 PNG 파일을 골라 주세요.";
+  try {
+    const image = await decodePhoto(file);
+    if (generation !== photo.generation) return;
+    photo.image = image;
+    photo.message = "사진에서 손을 찾는 중이에요.";
+    updatePhoto();
+    failure = "손 추적 모델을 사용할 수 없어요. 인터넷 연결을 확인한 뒤 사진을 다시 골라 주세요.";
+    const task = await visionModel("IMAGE");
+    if (generation !== photo.generation) return;
+    const box = fit(image.width, image.height, stage.width, stage.height);
+    const result = checkHand(task.detect(image).landmarks, box);
+    photo.landmarks = result.landmarks || null;
+    photo.message = result.landmarks ? "사진에 도표를 표시했어요. 빨간 점을 눌러 확인해 보세요." : result.message;
+  } catch {
+    if (generation === photo.generation) photo.message = failure;
+  } finally {
+    if (generation === photo.generation) {
+      photo.pending = false;
+      updatePhoto();
+    }
+  }
+}
+
+function release(stream) {
+  for (const track of stream.getTracks()) track.stop();
+}
+
+function resetCameraTracking() {
+  camera.viewRevision += 1;
+  cancelAnimationFrame(camera.raf);
+  Object.assign(camera, { task: null, raf: 0, lastFrame: -1, lastRun: -Infinity, landmarks: null, combined: null, frameBox: null });
+  frameScene.clearRect(0, 0, stage.width, stage.height);
+}
+
+function stopCamera(message = "카메라가 꺼져 있어요. 필요할 때 다시 켤 수 있어요.") {
+  camera.generation += 1;
+  resetCameraTracking();
+  if (camera.stream) release(camera.stream);
+  video.srcObject = null;
+  camera.stream = null;
+  camera.status = "idle";
+  sceneControls();
+  if (cameraViews[option.mode]) sceneStatus(message);
+  renderStage();
+}
+
+async function startCamera() {
+  const view = cameraViews[option.mode];
+  if (camera.status !== "idle" || !view || option.urgent) return;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    sceneStatus("이 브라우저에서는 카메라를 열 수 없어요. 파일을 Chrome이나 Edge에서 열거나 3D 손 모델을 이용해 보세요.");
+    return;
+  }
+  const generation = ++camera.generation;
+  camera.status = "requesting";
+  sceneControls();
+  sceneStatus(`카메라 권한을 허용하면 ${view.subject} 추적을 준비합니다.`);
+  renderStage();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } });
+    if (generation !== camera.generation) {
+      release(stream);
+      return;
+    }
+    camera.stream = stream;
+    for (const track of stream.getVideoTracks()) {
+      track.addEventListener("ended", () => {
+        if (generation === camera.generation) stopCamera("카메라 연결이 끝났어요. 다시 켜거나 3D 손 모델을 이용해 보세요.");
+      }, { once: true });
+    }
+    video.srcObject = stream;
+    await prepareCameraView();
+  } catch (error) {
+    if (generation !== camera.generation) return;
+    if (error.name === "NotAllowedError") stopCamera("카메라 권한이 차단됐어요. 브라우저에서 권한을 허용하거나 3D 손 모델을 이용할 수 있어요.");
+    else stopCamera("카메라를 열 수 없어요. 다른 앱에서 사용 중인지 확인하거나 3D 손 모델을 이용해 보세요.");
+  }
+}
+
+async function prepareCameraView() {
+  resetCameraTracking();
+  const revision = camera.viewRevision;
+  const view = cameraViews[option.mode];
+  camera.status = view ? "opening" : "standby";
+  sceneControls();
+  renderStage();
+  if (!view) {
+    video.pause();
+    return;
+  }
+  sceneStatus(`${view.subject} 추적을 준비하는 중이에요.`);
+  let failure = "카메라 영상을 재생하지 못했어요. 카메라를 다시 켜 주세요.";
+  try {
+    if (video.paused) await video.play();
+    if (revision !== camera.viewRevision) return;
+    failure = `${view.subject} 추적 모델을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.`;
+    const task = await (view.zone === "combined" ? combinedModels() : visionModel(view.zone === "face" ? "FACE" : "VIDEO"));
+    if (revision !== camera.viewRevision) return;
+    camera.task = task;
+    camera.status = "live";
+    sceneControls();
+    sceneStatus(view.instruction);
+    camera.raf = requestAnimationFrame(trackCamera);
+  } catch {
+    if (revision === camera.viewRevision) stopCamera(failure);
+  }
+}
+
+function smooth(before, next) {
+  if (!before) return next;
+  return next.map((point, index) => ({
+    x: point.x * .72 + before[index].x * .28,
+    y: point.y * .72 + before[index].y * .28,
+    z: point.z,
+  }));
+}
+
+function cameraHasSubject() {
+  return Boolean(camera.landmarks || camera.combined?.face || camera.combined?.hand);
+}
+
+function trackCombined(timestamp, box) {
+  const handSide = option.handSide;
+  const faceResult = camera.task.face.detectForVideo(video, timestamp);
+  const handResult = camera.task.hand.detectForVideo(video, timestamp);
+  const faceCheck = checkFace(faceResult.faceLandmarks, box, .16);
+  const handCheck = checkHand(handResult.landmarks, box, handSide);
+  const previous = camera.combined;
+  const face = faceCheck.landmarks ? smooth(previous?.face, faceCheck.landmarks) : null;
+  const hand = handCheck.landmarks ? smooth(previous?.hand, handCheck.landmarks) : null;
+  let wrist = null;
+  if (hand && handSide === "palm" && faceResult.faceLandmarks.length <= 1) {
+    const result = camera.task.pose.detectForVideo(video, timestamp);
+    wrist = locateInnerWrist(hand, result.landmarks[0], box);
+  }
+  camera.combined = { face, hand, wrist };
+  const message = [faceCheck.message, handCheck.message];
+  if (hand && handSide === "palm" && !wrist) message.push("내관을 보려면 손목과 팔꿈치가 함께 보여야 해요.");
+  return message.filter(Boolean).join(" ") || "빨간 점이 얼굴과 선택한 손 부위를 따라가는 중이에요.";
+}
+
+function trackCamera(timestamp) {
+  if (camera.status !== "live") return;
+  const view = cameraViews[option.mode];
+  const face = view.zone === "face";
+  const combined = view.zone === "combined";
+  const interval = combined ? 105 : face ? 65 : 34;
+  if (video.readyState >= 2 && video.currentTime !== camera.lastFrame && timestamp - camera.lastRun >= interval) {
+    const box = fit(video.videoWidth, video.videoHeight, stage.width, stage.height);
+    if (!box) {
+      camera.raf = requestAnimationFrame(trackCamera);
+      return;
+    }
+    camera.lastFrame = video.currentTime;
+    camera.lastRun = timestamp;
+    let message;
+    try {
+      if (combined) {
+        message = trackCombined(timestamp, box);
+      } else {
+        const result = camera.task.detectForVideo(video, timestamp);
+        const checked = face ? checkFace(result.faceLandmarks, box) : checkHand(result.landmarks, box, view.zone);
+        camera.landmarks = checked.landmarks ? smooth(camera.landmarks, checked.landmarks) : null;
+        message = checked.message || `빨간 점이 ${view.subject}을 따라가는 중이에요.`;
+      }
+    } catch {
+      stopCamera(`${view.subject} 추적이 중단됐어요. 카메라를 다시 켜 주세요.`);
+      return;
+    }
+    drawVideo(frameScene, box);
+    camera.frameBox = box;
+    sceneStatus(message);
+    get("freeze").disabled = !cameraHasSubject() || option.urgent;
+    renderStage();
+  }
+  camera.raf = requestAnimationFrame(trackCamera);
+}
+
+function freeze() {
+  if (camera.status === "frozen") {
+    camera.status = "live";
+    camera.landmarks = null;
+    camera.combined = null;
+    sceneStatus(cameraViews[option.mode].instruction);
+    camera.raf = requestAnimationFrame(trackCamera);
+  } else if (camera.status === "live" && cameraHasSubject() && camera.frameBox) {
+    camera.status = "frozen";
+    cancelAnimationFrame(camera.raf);
+    sceneStatus("화면을 멈췄어요. 표시할 위치를 바꿔 볼 수 있어요.");
+  } else return;
+  sceneControls();
+  renderStage();
+}
+
+function selectMode(mode) {
+  if (option.mode === mode || (option.urgent && ["overview", "combined"].includes(mode))) return;
+  option.mode = mode;
+  syncChartSelect();
+  sceneStatus(mode === "demo" ? "손을 돌리거나 빨간 점을 눌러 보세요."
+    : mode === "photo" ? photo.message : camera.status === "requesting" ? "카메라 사용 허용을 기다리고 있어요." : cameraViews[mode]?.instruction || "");
+  if (camera.stream) {
+    prepareCameraView();
+    return;
+  }
+  sceneControls();
+  renderStage();
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function makeTasks(orderSwitch, pointSwitch) {
+  const order = orderSwitch ? ["overlay", "reference"] : ["reference", "overlay"];
+  const targets = pointSwitch ? ["little", "index"] : ["index", "little"];
+  return order.map((mode, index) => ({ mode, point: targets[index], angle: index === 0 ? -32 : 32 }));
+}
+
+function renderTrial() {
+  const task = trial.tasks[trial.index];
+  if (!task) return;
+  const guide = trial.state === "guide";
+  const picked = trial.state === "picked";
+  const reference = task.mode === "reference";
+  get("reference-panel").hidden = !reference;
+  get("trial-grid").classList.toggle("single", !reference);
+  if (reference) drawModel(referenceCanvas, 0, { target: guide ? task.point : null });
+  drawModel(trialCanvas, task.angle, {
+    target: (guide && !reference) || picked ? task.point : null,
+    cursor: trial.cursor,
+    picked: trial.selected,
+  });
+  trialCanvas.classList.toggle("active", trial.state === "choose");
+  trialCanvas.tabIndex = trial.state === "choose" ? 0 : -1;
+  get("trial-count").textContent = `비교 ${trial.index + 1} / 2`;
+  get("trial-title").textContent = modes[task.mode];
+  get("trial-instructions").textContent = guide
+    ? `${points[task.point].name}에 표시된 위치를 확인하세요.`
+    : picked ? "초록 점은 목표 위치, 주황 점은 고른 위치예요."
+      : "예시 손에서 기억한 위치를 누르세요. 키보드는 방향키와 Enter로 선택할 수 있어요.";
+  get("trial-action").hidden = trial.state === "choose";
+  get("trial-action").textContent = picked ? (trial.index === 0 ? "다음 안내 보기" : "두 결과 비교") : "표시 숨기고 위치 찾기";
+}
+
+function experimentScreen(view) {
+  for (const name of ["start", "run", "results"]) get(`experiment-${name}`).hidden = view !== name;
+}
+
+function beginExperiment() {
+  Object.assign(trial, { state: "guide", tasks: makeTasks(Math.random() < .5, Math.random() < .5), index: 0, records: [], cursor: null, selected: null });
+  experimentScreen("run");
+  get("trial-feedback").textContent = "";
+  renderTrial();
+  get("trial-title").focus();
+}
+
+function trialAction() {
+  if (trial.state === "guide") {
+    trial.state = "choose";
+    renderTrial();
+    trialCanvas.focus({ preventScroll: true });
+    trial.started = performance.now();
+  } else if (trial.state === "picked" && trial.index === 0) {
+    Object.assign(trial, { index: 1, state: "guide", selected: null, cursor: null });
+    get("trial-feedback").textContent = "";
+    renderTrial();
+    get("trial-title").focus();
+  } else if (trial.state === "picked") showResults();
+}
+
+function measure(task, selected, width, height, seconds) {
+  const project = handProjection(width, height, task.angle);
+  const target = project(model[points[task.point].index]);
+  const handLength = distance(project(model[0]), project(model[9]));
+  return { mode: task.mode, point: task.point, angle: task.angle, seconds, error: distance(selected, target) * 100 / handLength };
+}
+
+function selectLocation(selected) {
+  if (trial.state !== "choose") return;
+  const seconds = (performance.now() - trial.started) / 1000;
+  trial.records.push(measure(trial.tasks[trial.index], selected, trialCanvas.width, trialCanvas.height, seconds));
+  Object.assign(trial, { state: "picked", selected, cursor: null });
+  get("trial-feedback").textContent = "고른 위치를 기록했어요.";
+  renderTrial();
+  get("trial-action").focus();
+}
+
+function showResults() {
+  const table = get("result-table");
+  table.replaceChildren();
+  for (const mode of Object.keys(modes)) {
+    const record = trial.records.find((item) => item.mode === mode);
+    const row = table.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = modes[mode];
+    row.append(heading);
+    row.insertCell().textContent = `${record.seconds.toFixed(2)}초`;
+    row.insertCell().textContent = `${record.error.toFixed(1)}%`;
+  }
+  experimentScreen("results");
+  get("results-title").focus();
+}
+
+function downloadResults() {
+  if (trial.records.length !== 2) return;
+  const lines = ["시도 순서,안내 방식,연습 기준점,손 방향(도),표시를 숨긴 뒤 위치 선택 시간(초),위치 오차(%)"];
+  for (const [order, row] of trial.records.entries()) {
+    lines.push([order + 1, modes[row.mode], points[row.point].name, row.angle, row.seconds.toFixed(2), row.error.toFixed(2)].join(","));
+  }
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "한눈에-찾는-지압점-비교-결과.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+for (const button of viewButtons) {
+  button.addEventListener("click", () => selectMode(button.dataset.view));
+}
+get("overview-link").addEventListener("click", () => selectMode("overview"));
+get("combined-start").addEventListener("click", () => {
+  if (option.urgent) return;
+  const profile = symptoms[option.symptom];
+  if (chartMatches(profile, "back").length) option.handSide = "back";
+  else if (chartMatches(profile, "palm").length || profile?.targets.includes(innerWristPoint.id)) option.handSide = "palm";
+  selectMode("combined");
+  get("viewer").focus();
+  startCamera();
+});
+for (const button of sideButtons) {
+  button.addEventListener("click", () => {
+    const side = button.dataset.combinedSide;
+    if (side === option.handSide || camera.status === "frozen") return;
+    option.handSide = side;
+    if (camera.combined) Object.assign(camera.combined, { hand: null, wrist: null });
+    syncChartSelect(option.point);
+    sceneControls();
+    sceneStatus(cameraViews[side === "palm" ? "camera" : "back"].instruction);
+    renderStage();
+  });
+}
+for (const button of document.querySelectorAll("[data-overview-view]")) {
+  button.addEventListener("click", () => {
+    selectMode(button.dataset.overviewView);
+    chartSelect.value = "all";
+    chartSelect.dispatchEvent(new Event("change"));
+    get("viewer").focus();
+  });
+}
+for (const mode of ["back", "face"]) {
+  get(`headache-${mode}-camera`).addEventListener("click", () => {
+    selectMode(mode);
+    get("viewer").focus();
+  });
+}
+get("camera-start").addEventListener("click", startCamera);
+get("camera-stop").addEventListener("click", () => stopCamera());
+get("freeze").addEventListener("click", freeze);
+get("photo-file").addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (file) showPhoto(file);
+});
+get("photo-clear").addEventListener("click", clearPhoto);
+stage.addEventListener("click", (event) => {
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const scale = stage.width / rect.width;
+  const target = { x: (event.clientX - rect.left) * scale, y: (event.clientY - rect.top) * stage.height / rect.height };
+  const point = nearestChartPoint(displayedPoints, target, 22 * scale);
+  if (!point) return;
+  option.inspected = point.id;
+  renderStage();
+});
+get("angle").addEventListener("input", (event) => {
+  option.angle = Number(event.target.value);
+  get("angle-value").textContent = `${option.angle}°`;
+  renderStage();
+});
+get("show-skeleton").addEventListener("change", (event) => {
+  option.skeleton = event.target.checked;
+  renderStage();
+});
+chartSelect.addEventListener("change", () => {
+  option.point = chartSelect.value;
+  option.inspected = availableChartPoints().some((point) => point.id === option.point) ? option.point : "";
+  renderStage();
+});
+for (const button of symptomButtons) {
+  button.addEventListener("click", () => {
+    const key = button.dataset.symptom;
+    get("symptom-input").value = symptoms[key].name;
+    showSymptom(key);
+  });
+}
+for (const pin of headachePins) {
+  pin.addEventListener("click", () => selectHeadachePoint(pin.dataset.point));
+}
+get("symptom-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const result = matchSymptom(get("symptom-input").value);
+  if (result.urgent) {
+    if (camera.status !== "idle") stopCamera();
+    showSymptom("", "", true);
+  } else if (result.keys.length === 1) {
+    showSymptom(result.keys[0]);
+  } else if (result.keys.length > 1) {
+    showSymptom("", "어떤 증상인지 위 버튼에서 골라주세요.", false, result.keys);
+  } else {
+    showSymptom("", result.promptEye ? "화면을 오래 봐서 눈이 피로한 경우 ‘눈 피로’를 골라주세요."
+      : "맞는 안내를 찾지 못했어요. 위 증상 중 하나를 고르거나 증상을 더 구체적으로 입력해 주세요.", false, result.promptEye ? ["eyes"] : []);
+  }
+});
+get("symptom-input").addEventListener("input", (event) => {
+  if (!event.target.value.trim()) showSymptom("");
+});
+get("experiment-begin").addEventListener("click", beginExperiment);
+get("retry").addEventListener("click", beginExperiment);
+get("experiment-cancel").addEventListener("click", () => {
+  trial.state = "idle";
+  experimentScreen("start");
+  get("experiment-begin").focus();
+});
+get("trial-action").addEventListener("click", trialAction);
+get("csv").addEventListener("click", downloadResults);
+trialCanvas.addEventListener("click", (event) => {
+  if (trial.state !== "choose") return;
+  const box = trialCanvas.getBoundingClientRect();
+  selectLocation({ x: (event.clientX - box.left) * trialCanvas.width / box.width, y: (event.clientY - box.top) * trialCanvas.height / box.height });
+});
+trialCanvas.addEventListener("keydown", (event) => {
+  if (trial.state !== "choose") return;
+  const shifts = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  const shift = shifts[event.key];
+  if (!shift && event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  const cursor = trial.cursor ?? { x: trialCanvas.width / 2, y: trialCanvas.height / 2 };
+  if (!shift) {
+    selectLocation(cursor);
+    return;
+  }
+  const amount = event.shiftKey ? 12 : 4;
+  trial.cursor = {
+    x: Math.min(trialCanvas.width - 1, Math.max(0, cursor.x + shift[0] * amount)),
+    y: Math.min(trialCanvas.height - 1, Math.max(0, cursor.y + shift[1] * amount)),
+  };
+  renderTrial();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && camera.status !== "idle") stopCamera("다른 탭으로 이동해 카메라를 껐어요.");
+});
+window.addEventListener("pagehide", () => stopCamera());
+drawHeadacheDiagrams();
+drawAreaOverview();
+syncChartSelect();
+sceneControls();
+sceneStatus("손을 돌리거나 빨간 점을 눌러 보세요.");
+renderStage();
+if (location.hash === "#overview") selectMode("overview");
+</script>
 </body>
 </html>
