@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="손·손목·얼굴을 카메라에 비춰 지압점의 참고 위치를 빨간 점으로 확인하고, 증상에 맞는 생활 팁을 살펴보세요.">
+  <title>한눈에 찾는 지압점</title>
+  <link rel="stylesheet" href="handpoint.css">
+  <script src="handpoint.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header class="mast">
+    <div class="shell mast-wrap">
+      <a class="brand" href="#main"><span class="mark" aria-hidden="true"></span>한눈에 찾는 지압점</a>
+      <nav aria-label="페이지 둘러보기">
+        <a href="#finder">증상 찾기</a>
+        <a href="#viewer">손·얼굴 도표</a>
+        <a id="overview-link" href="#overview">전체 부위</a>
+        <a href="#guidance">생활 가이드</a>
+        <a href="#research">지압 팁·연구</a>
+        <a href="#compare">탐구실</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">한눈에 찾는 지압점</h1>
+      <p>카메라로 지압점을 쉽게 찾고, 내 증상에 맞는 생활 팁으로 건강을 챙겨요.</p>
+    </section>
+
+    <section id="finder" class="panel finder" aria-labelledby="finder-title">
+      <h2 id="finder-title">오늘 어디가 불편하세요?</h2>
+      <p id="finder-caption" class="section-caption">불편한 증상을 입력하거나 아래에서 골라 주세요.</p>
+      <form id="symptom-form" class="finder-form" role="search" aria-label="증상 안내 찾기">
+        <input id="symptom-input" aria-labelledby="finder-title" aria-describedby="finder-caption" type="search" maxlength="100" required autocomplete="off" placeholder="예: 두통, 소화가 안 돼요, 눈이 피로해요">
+        <button class="button primary" type="submit">안내 보기</button>
+      </form>
+      <div class="suggestions" role="group" aria-label="증상 바로 선택">
+        <button type="button" data-symptom="indigestion" aria-pressed="false">소화 불편</button>
+        <button type="button" data-symptom="reflux" aria-pressed="false">속쓰림·신물</button>
+        <button type="button" data-symptom="nausea" aria-pressed="false">메스꺼움</button>
+        <button type="button" data-symptom="eyes" aria-pressed="false">눈 피로</button>
+        <button type="button" data-symptom="headache" aria-pressed="false">두통</button>
+        <button type="button" data-symptom="jaw" aria-pressed="false">턱 주변 불편</button>
+        <button type="button" data-symptom="hand" aria-pressed="false">손·손목 불편</button>
+      </div>
+      <p id="symptom-status" class="hint" role="status" hidden></p>
+      <div id="urgent-note" class="urgent-note" role="alert" hidden>
+        <strong>아래 증상이 실제로 있다면 바로 도움을 받으세요.</strong>
+        <p>갑자기 시작된 극심한 두통, 두통과 함께 말이 어눌하거나 한쪽 팔다리에 힘이 빠지는 경우, 두통과 고열에 목까지 뻣뻣한 경우에는 즉시 도움을 받으세요.</p>
+        <p>갑자기 시작된 심한 복통이나 가슴 통증, 호흡 곤란, 피를 토함, 검고 끈적한 변, 갑작스러운 시력 상실은 신속한 평가가 필요해요.</p>
+        <div class="urgent-links">
+          <a href="tel:119">119 전화</a>
+          <a href="https://www.nhs.uk/symptoms/headaches/" target="_blank" rel="noopener noreferrer">NHS 두통 위험 신호</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="headache-points" class="headache-points" aria-labelledby="headache-points-title" tabindex="-1" hidden>
+      <div class="section-head">
+        <h2 id="headache-points-title">두통에 자주 언급되는 혈자리</h2>
+        <p>손등·얼굴·뒷목 그림에서 빨간 점을 누르면 위치 설명을 볼 수 있어요.</p>
+      </div>
+      <div class="panel point-list-panel">
+        <div class="headache-maps" role="group" aria-label="두통 혈자리 위치 그림">
+          <figure class="headache-map">
+            <div class="headache-diagram">
+              <canvas id="headache-hand" width="240" height="184" aria-hidden="true"></canvas>
+              <button type="button" class="headache-pin" data-point="hegu" style="--x: 57%; --y: 65%" aria-label="합곡" aria-pressed="false" title="합곡"></button>
+            </div>
+            <figcaption>손등</figcaption>
+          </figure>
+          <figure class="headache-map">
+            <div class="headache-diagram">
+              <canvas id="headache-front" width="240" height="184" aria-hidden="true"></canvas>
+              <button type="button" class="headache-pin" data-point="baihui" style="--x: 50%; --y: 10.3%" aria-label="백회" aria-pressed="false" title="백회"></button>
+              <button type="button" class="headache-pin" data-point="taiyang" style="--x: 31%; --y: 40%" aria-label="태양, 그림 왼쪽" aria-pressed="false" title="태양"></button>
+              <button type="button" class="headache-pin" data-point="yintang" style="--x: 50%; --y: 40%" aria-label="인당" aria-pressed="false" title="인당"></button>
+              <button type="button" class="headache-pin" data-point="taiyang" style="--x: 69%; --y: 40%" aria-label="태양, 그림 오른쪽" aria-pressed="false" title="태양"></button>
+            </div>
+            <figcaption>얼굴과 정수리</figcaption>
+          </figure>
+          <figure class="headache-map">
+            <div class="headache-diagram">
+              <canvas id="headache-back" width="240" height="184" aria-hidden="true"></canvas>
+              <button type="button" class="headache-pin" data-point="fengchi" style="--x: 40.5%; --y: 68.5%" aria-label="풍지, 그림 왼쪽" aria-pressed="false" title="풍지"></button>
+              <button type="button" class="headache-pin" data-point="fengchi" style="--x: 59.5%; --y: 68.5%" aria-label="풍지, 그림 오른쪽" aria-pressed="false" title="풍지"></button>
+            </div>
+            <figcaption>뒤통수와 뒷목</figcaption>
+          </figure>
+        </div>
+        <p id="headache-map-detail" class="headache-map-detail" role="status">태양과 풍지는 양쪽 위치를 표시했어요.</p>
+        <dl class="point-list">
+          <div id="headache-hegu"><dt>합곡</dt><dd>손등에서 엄지와 검지 뿌리 사이. 두 손가락을 모았을 때 볼록해지는 근육의 가장 높은 부근이에요.</dd></div>
+          <div id="headache-taiyang"><dt>태양</dt><dd>눈썹 끝과 바깥 눈꼬리의 중간에서 귀 쪽으로 조금 들어간 관자놀이의 오목한 부분이에요.</dd></div>
+          <div id="headache-fengchi"><dt>풍지</dt><dd>뒤통수 뼈 바로 아래, 목 근육 사이 양쪽의 오목한 부분이에요.</dd></div>
+          <div id="headache-yintang"><dt>인당</dt><dd>양쪽 눈썹 안쪽 끝 사이, 미간 한가운데예요.</dd></div>
+          <div id="headache-baihui"><dt>백회</dt><dd>양쪽 귀의 꼭대기를 이어 머리 위를 지나가는 선의 가운데 부근이에요.</dd></div>
+        </dl>
+        <p class="muted">만성 두통 환자를 대상으로 지압을 연구한 소규모 비교시험이 있어요. 이 결과만으로 위 다섯 위치 각각의 두통 완화 효과를 판단하기는 어려워요.</p>
+        <div class="guidance-sources" aria-label="두통 혈자리 출처">
+          <a href="https://www.mskcc.org/cancer-care/patient-education/acupressure-pain-and-headaches" target="_blank" rel="noopener noreferrer">합곡 위치 그림</a>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10335768/#T3" target="_blank" rel="noopener noreferrer">머리·목 혈자리 위치 자료</a>
+          <a href="https://search.pedro.org.au/search-results/record-detail/25533" target="_blank" rel="noopener noreferrer">만성 두통 지압 연구</a>
+        </div>
+        <div class="guide-links">
+          <button type="button" class="text-button" id="headache-back-camera">손등 카메라로 보기</button>
+          <button type="button" class="text-button" id="headache-face-camera">얼굴 카메라로 보기</button>
+          <a href="#acupressure-tips">지압 팁 보기</a>
+          <a href="#guidance">두통 생활 팁 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewer" class="viewer" aria-labelledby="viewer-title" tabindex="-1">
+      <div class="section-head">
+        <h2 id="viewer-title">손·얼굴 도표</h2>
+        <p>보기 방식을 선택하고 빨간 점을 눌러 그 위치의 설명을 확인해요.</p>
+      </div>
+      <div id="viewer-studio" class="studio">
+        <div class="scene panel">
+          <div class="scene-head">
+            <div class="segments" role="group" aria-label="보기 방식">
+              <button type="button" data-view="overview" aria-pressed="false" aria-controls="overview">전체 부위</button>
+              <button type="button" data-view="demo" aria-pressed="true">3D 손 모델</button>
+              <button type="button" data-view="camera" aria-pressed="false">손바닥 카메라</button>
+              <button type="button" data-view="back" aria-pressed="false">손등 카메라</button>
+              <button type="button" data-view="face" aria-pressed="false">얼굴 카메라</button>
+              <button type="button" data-view="photo" aria-pressed="false">손바닥 사진</button>
+            </div>
+            <div class="buttons">
+              <span class="mode-status" id="mode-status"><span aria-hidden="true"></span><span id="mode-label">모델</span></span>
+              <button type="button" class="button secondary" id="camera-stop" hidden>카메라 끄기</button>
+            </div>
+          </div>
+          <div id="combined-controls" class="combined-controls" hidden>
+            <strong>전체 카메라</strong>
+            <div class="segments" role="group" aria-label="화면에 보이는 손 방향">
+              <button type="button" data-combined-side="palm" aria-pressed="true">손바닥·손목</button>
+              <button type="button" data-combined-side="back" aria-pressed="false">손등</button>
+            </div>
+          </div>
+          <div id="scene-viewport" class="viewport">
+            <video id="feed" autoplay muted playsinline aria-hidden="true"></video>
+            <canvas id="stage" width="680" height="460" role="img" aria-label="위치 도표. 빨간 점을 누르거나 표시할 위치 목록에서 고를 수 있어요."></canvas>
+            <div class="scene-caption"><span class="point-mini"></span><span id="point-caption">전체 도표</span></div>
+          </div>
+          <div id="scene-foot" class="scene-foot">
+            <div id="demo-controls">
+              <label for="angle">손 방향 <output id="angle-value" for="angle">0°</output></label>
+              <input id="angle" type="range" min="-65" max="65" value="0" aria-label="3D 손 모델 회전">
+            </div>
+            <div id="camera-controls" class="buttons" hidden>
+              <button type="button" class="button primary" id="camera-start">카메라 켜기</button>
+              <button type="button" class="button secondary" id="freeze" disabled>화면 멈추기</button>
+            </div>
+            <div id="photo-controls" class="buttons" hidden>
+              <label class="photo-picker"><span>손바닥 사진 고르기</span>
+                <input id="photo-file" type="file" accept="image/*">
+              </label>
+              <button type="button" class="button secondary" id="photo-clear" disabled>사진 지우기</button>
+            </div>
+            <p id="camera-note" class="hint" hidden>카메라를 한 번 켜면 이 페이지에서 부위를 바꿔도 연결이 유지돼요. 영상은 기기 안에서만 분석해요.</p>
+            <p id="scene-status" class="hint" role="status" aria-live="polite"></p>
+            <div id="point-detail" class="point-detail" hidden>
+              <h3><span id="point-detail-title" role="status"></span></h3>
+              <dl>
+                <dt>표기 출처</dt><dd id="point-detail-source"></dd>
+                <dt>효능 근거</dt><dd id="point-detail-evidence"></dd>
+              </dl>
+              <a id="point-detail-link" href="#chart-evidence">위치 자료 보기</a>
+            </div>
+          </div>
+          <section id="quick-guide" class="quick-guide" aria-labelledby="quick-title" hidden>
+            <h2 id="quick-title">생활 팁 한눈에 보기</h2>
+            <dl>
+              <div><dt id="quick-first-label"></dt><dd id="quick-first"></dd></div>
+              <div><dt id="quick-second-label"></dt><dd id="quick-second"></dd></div>
+            </dl>
+            <a id="guidance-jump" href="#guidance">자세한 내용과 출처 보기</a>
+          </section>
+          <section id="overview" class="overview" aria-labelledby="overview-title" hidden>
+            <div class="section-head overview-head">
+              <div>
+                <h2 id="overview-title">전체 부위</h2>
+                <p class="section-caption">그림에서 위치를 확인하거나 카메라로 얼굴과 손을 함께 비춰 보세요.</p>
+              </div>
+              <button type="button" id="combined-start" class="button primary">전체 카메라 켜기</button>
+            </div>
+            <div class="overview-grid">
+              <article class="panel overview-card">
+                <h3>손등</h3>
+                <canvas id="overview-back" width="240" height="184" role="img" aria-label="손등 그림. 엄지와 검지 뿌리 사이의 합곡과 약지와 새끼손가락 사이의 중저를 표시했어요."></canvas>
+                <p>합곡 · 중저</p>
+                <button type="button" class="text-button" data-overview-view="back">손등 카메라 열기</button>
+              </article>
+              <article class="panel overview-card">
+                <h3>손바닥</h3>
+                <canvas id="overview-palm" width="240" height="184" role="img" aria-label="손을 편 그림에 기존 손바닥 도표의 점을 표시했어요."></canvas>
+                <p>기존 손 지압점 도표의 위치</p>
+                <button type="button" class="text-button" data-overview-view="demo">손바닥 도표 열기</button>
+              </article>
+              <article class="panel overview-card">
+                <h3>얼굴</h3>
+                <canvas id="overview-face" width="240" height="184" role="img" aria-label="정면 얼굴 그림. 미간의 인당, 양쪽 관자놀이의 태양, 양쪽 턱 옆의 협거를 표시했어요."></canvas>
+                <p>인당 · 태양 · 협거</p>
+                <button type="button" class="text-button" data-overview-view="face">얼굴 카메라 열기</button>
+              </article>
+              <article class="panel overview-card">
+                <h3>손목</h3>
+                <canvas id="overview-wrist" width="240" height="184" role="img" aria-label="손바닥이 보이는 팔 그림. 손목 주름에서 팔꿈치 방향으로 손가락 세 폭 정도 떨어진 두 힘줄 사이에 내관을 표시했어요."></canvas>
+                <p>내관(PC6) · 손목 주름에서 팔꿈치 쪽, 두 힘줄 사이</p>
+                <div class="overview-links">
+                  <a href="https://www.mskcc.org/cancer-care/patient-education/acupressure-nausea-and-vomiting" target="_blank" rel="noopener noreferrer">위치 자료</a>
+                  <a href="#pc6-evidence">내관 연구 보기</a>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <aside id="point-controls" class="controls panel" aria-labelledby="points-title">
+          <h2 id="points-title">도표 표시</h2>
+          <p class="muted">전체를 둘러보거나 한 곳만 골라 확인할 수 있어요.</p>
+          <label class="chart-filter" for="chart-point">표시할 위치
+            <select id="chart-point"><option value="all">전체 점과 이름</option></select>
+          </label>
+          <p id="chart-summary" class="chart-summary">손가락 끝에서 손목까지 도표에 적힌 이름을 표시해요.</p>
+          <a id="headache-chart-link" class="chart-link" href="#headache-points" hidden>두통 혈자리 위치 보기</a>
+          <label id="skeleton-control" class="toggle"><input type="checkbox" id="show-skeleton"> 손 기준선 함께 보기</label>
+          <p id="chart-notice" class="notice">빨간 점은 기존 2D 손 지압점 도표의 참고 위치예요. 원본 이미지에 매경헬스가 출처로 적혀 있어요.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="guidance" class="guidance" aria-labelledby="guidance-title">
+      <div class="section-head">
+        <h2 id="guidance-title">증상별 생활 가이드</h2>
+        <p>증상에 맞는 생활 팁과 진료가 필요한 때를 살펴봐요.</p>
+      </div>
+      <div id="guidance-empty" class="panel guidance-empty">
+        <p id="guidance-empty-text">증상을 고르면 여기에 생활 팁과 출처가 나와요.</p>
+        <a id="guidance-empty-link" href="#finder">증상 고르기</a>
+      </div>
+      <div id="guidance-content" hidden>
+        <h3 id="guidance-symptom" class="guidance-symptom"></h3>
+        <div id="guidance-cards" class="guidance-grid"></div>
+        <div class="panel guidance-foot">
+          <p id="guidance-when"></p>
+          <div id="guidance-sources" class="guidance-sources" aria-label="생활 안내 출처"></div>
+          <a id="nausea-research" href="#pc6-evidence" hidden>수술 후 메스꺼움에 관한 내관(PC6) 연구 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="research" class="research" aria-labelledby="research-title">
+      <div class="section-head">
+        <h2 id="research-title">지압 팁과 연구</h2>
+        <p>누르는 방법과 주의할 점, 연구에서 확인한 내용을 살펴봐요.</p>
+      </div>
+      <section id="acupressure-tips" class="panel tips-panel" aria-labelledby="acupressure-title">
+        <h3 id="acupressure-title">지압할 때 알아두기</h3>
+        <ul>
+          <li><strong>압력 조절</strong> 손가락으로 아프지 않게 누르세요. 통증이 생기면 멈추세요.</li>
+          <li><strong>피해야 할 부위</strong> 눈을 직접 누르지 마세요. 상처, 발진, 붓기나 열감이 있는 곳도 피하세요.</li>
+          <li><strong>합곡 누르기</strong> MSK 안내는 다른 손 엄지로 작은 원을 그리며 2~3분간 누르는 방법을 소개해요. 임신 중에는 합곡 지압을 피하세요.</li>
+        </ul>
+        <a href="https://www.mskcc.org/cancer-care/patient-education/acupressure-pain-and-headaches" target="_blank" rel="noopener noreferrer">메모리얼 슬론 케터링 합곡 지압 안내</a>
+      </section>
+      <div class="research-grid">
+        <article id="chart-evidence" class="panel research-card">
+          <h3>손 도표와 장기의 대응</h3>
+          <p>도표에는 ‘위’, ‘눈’처럼 손의 각 부위에 이름이 적혀 있어요. 이 위치를 눌렀을 때 해당 장기에 변화가 생기거나 증상이 나아진다고 판단할 근거는 부족해요.</p>
+          <a href="https://www.health.gov.au/sites/default/files/2025-03/natural-therapies-review-2024-reflexology-evidence-evaluation.pdf#page=16" target="_blank" rel="noopener noreferrer">호주 보건부 반사요법 근거 검토</a>
+        </article>
+        <article id="pc6-evidence" class="panel research-card">
+          <h3>손목 안쪽 내관(PC6)</h3>
+          <dl>
+            <dt>연구한 상황</dt><dd>수술 후 메스꺼움·구토 예방</dd>
+            <dt>관찰 결과</dt><dd>내관 자극과 구토 방지 약을 함께 쓰면 수술 후 메스꺼움과 구토가 줄어들 가능성이 있었어요.</dd>
+            <dt>해석 범위</dt><dd>근거의 확실성은 전반적으로 낮았어요. 이 결과는 수술 환자의 손목 내관 자극에 해당해요.</dd>
+          </dl>
+          <a href="https://www.cochrane.org/evidence/CD003281_what-are-benefits-and-risks-different-wrist-pc6-acupoint-stimulation-techniques-preventing-nausea" target="_blank" rel="noopener noreferrer">코크란 수술 후 메스꺼움 연구 검토</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="compare" aria-labelledby="compare-title">
+      <div class="section-head">
+        <h2 id="compare-title">탐구실</h2>
+        <p>2D 그림과 손 위 표시를 보고 위치를 기억해요. 표시를 숨긴 뒤 위치를 고르는 데 걸린 시간과 오차를 비교해요.</p>
+      </div>
+      <div class="panel experiment">
+        <div id="experiment-start">
+          <p>두 가지 안내를 차례로 봅니다. 표시를 숨긴 뒤 예시 손에서 기억한 위치를 눌러요.</p>
+          <button type="button" id="experiment-begin" class="button primary">비교 시작</button>
+        </div>
+        <div id="experiment-run" hidden>
+          <div class="experiment-heading">
+            <div><p id="trial-count" class="eyebrow"></p><h3 id="trial-title" tabindex="-1"></h3></div>
+            <button type="button" class="text-button" id="experiment-cancel">그만하기</button>
+          </div>
+          <p id="trial-instructions" class="muted"></p>
+          <div id="trial-grid" class="trial-grid">
+            <figure id="reference-panel">
+              <figcaption>2D 기준 그림</figcaption>
+              <canvas id="reference" width="360" height="300" role="img" aria-label="정면 손 기준점 그림"></canvas>
+            </figure>
+            <figure>
+              <figcaption>위치를 찾을 예시 손</figcaption>
+              <canvas id="trial-stage" width="360" height="300" tabindex="-1" aria-label="예시 손. 방향키로 선택점을 옮기고 Enter로 위치를 제출할 수 있습니다."></canvas>
+            </figure>
+          </div>
+          <p id="trial-feedback" class="hint" role="status" aria-live="polite"></p>
+          <div class="buttons">
+            <button type="button" id="trial-action" class="button primary">표시 숨기고 위치 찾기</button>
+          </div>
+        </div>
+        <div id="experiment-results" hidden>
+          <h3 id="results-title" tabindex="-1">두 방법의 결과</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">안내 방식</th><th scope="col">위치 선택 시간</th><th scope="col">위치 오차</th></tr></thead>
+            <tbody id="result-table"></tbody>
+          </table></div>
+          <p class="hint">시간은 표시를 숨긴 순간부터 위치를 고를 때까지 잰 값이에요. 오차는 고른 위치와 목표의 거리를 화면 속 손목부터 가운데손가락 밑 관절까지의 길이로 나눈 값이에요. 결과는 예시 손에서의 체험값이에요.</p>
+          <div class="buttons"><button type="button" id="retry" class="button primary">다시 비교하기</button><button type="button" id="csv" class="button secondary">결과 CSV 받기</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <p>카메라 영상과 사진은 기기에서 분석합니다. 모델을 불러올 때 인터넷 연결이 필요해요.</p>
+    <a href="https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker?tab=Web" target="_blank" rel="noopener noreferrer">손 추적 기술 출처</a>
+    <a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker?tab=Web" target="_blank" rel="noopener noreferrer">얼굴 추적 기술 출처</a>
+    <a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web" target="_blank" rel="noopener noreferrer">팔 기준점 기술 출처</a>
+  </footer>
+</body>
+</html>
